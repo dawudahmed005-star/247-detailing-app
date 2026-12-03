@@ -1,8 +1,12 @@
 // Signed cookies for the back office and detailer app (HMAC-SHA256, Web Crypto so it also runs in middleware).
 const enc = new TextEncoder();
 
+/** The live site must have its own AUTH_SECRET: without one, nobody can sign in (rather than everyone sharing a known key). */
 function secret() {
-  return process.env.AUTH_SECRET || "dev-secret-change-me";
+  const s = process.env.AUTH_SECRET;
+  if (s && s.length >= 16) return s;
+  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is not set (or shorter than 16 characters). Add it in your host's environment variables.");
+  return "dev-secret-change-me";
 }
 
 async function key() {
@@ -22,6 +26,7 @@ export async function sign(value: string, maxAgeDays = 30) {
 
 export async function verify(token: string | undefined | null): Promise<string | null> {
   if (!token) return null;
+  try { secret(); } catch { return null; }
   const i = token.lastIndexOf(".");
   if (i < 0) return null;
   const payload = token.slice(0, i);
