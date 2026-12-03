@@ -1,0 +1,52 @@
+// UK postcode helpers. Lookups use postcodes.io (free, no key).
+const PC_RE = /^([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})$/;
+
+export function normalisePostcode(input: string): string | null {
+  const s = input.toUpperCase().replace(/\s+/g, "").trim();
+  const m = s.match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/);
+  return m ? `${m[1]} ${m[2]}` : null;
+}
+
+export function outward(pc: string) {
+  return pc.split(" ")[0];
+}
+
+// London and nearby postcode areas we cover. Edit to change the service area.
+const COVERED_AREAS = ["E", "EC", "N", "NW", "SE", "SW", "W", "WC", "UB", "HA", "TW", "KT", "SM", "CR", "BR", "EN", "IG", "RM", "DA", "WD", "SL"];
+
+export function isCovered(pc: string): boolean {
+  const area = outward(pc).match(/^[A-Z]+/)?.[0] ?? "";
+  return COVERED_AREAS.includes(area);
+}
+
+// Postcode districts wholly or partly inside the Congestion Charge zone.
+const CCZ = ["W1", "WC1", "WC2", "EC1", "EC2", "EC3", "EC4", "SW1", "SE1", "NW1", "N1", "E1"];
+export function maybeInCongestionZone(pc: string): boolean {
+  const o = outward(pc);
+  return CCZ.some((d) => o === d || (o.startsWith(d) && /^[A-Z]$/.test(o.slice(d.length))));
+}
+
+export async function lookupPostcode(pc: string): Promise<{ lat: number; lng: number; district?: string } | null> {
+  try {
+    const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return { lat: j.result.latitude, lng: j.result.longitude, district: j.result.admin_district };
+  } catch {
+    return null;
+  }
+}
+
+export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371, toR = (x: number) => (x * Math.PI) / 180;
+  const dLat = toR(b.lat - a.lat), dLng = toR(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** Rough London driving ETA: road distance ≈ 1.35 × straight line, average 18 km/h. */
+export function etaMinutes(km: number) {
+  return Math.max(2, Math.round(((km * 1.35) / 18) * 60));
+}
+
+export { PC_RE };

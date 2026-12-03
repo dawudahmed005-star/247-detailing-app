@@ -1,22 +1,20 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"] });
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "247 Detailing",
-  description: "Premium mobile car detailing in London",
+  metadataBase: new URL(site.url),
+  title: { default: "247 Detailing | Mobile car detailing in London, any hour", template: "%s | 247 Detailing" },
+  description: "Specialist mobile detailing for sports and high-end cars across Mayfair, Chelsea, Kensington and the rest of London. Book online 24/7, choose your detailer and track them to your door.",
+  openGraph: { siteName: "247 Detailing", locale: "en_GB", type: "website" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#0B0B0C" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
+    <html lang="en-GB">
+      <body>{children}</body>
     </html>
   );
 }
