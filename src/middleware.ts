@@ -1,19 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_COOKIE, CUSTOMER_COOKIE, DETAILER_COOKIE, verify } from "@/lib/auth";
+import { ADMIN_COOKIE, CUSTOMER_COOKIE, DETAILER_COOKIE } from "@/lib/cookieNames";
 
-export async function middleware(req: NextRequest) {
+// Sends signed-out visitors to the right sign-in page. The real check happens on the server for every page and action
+// (requireAdmin, currentDetailerId, requireCustomer), which can read the signing key from the database.
+export function middleware(req: NextRequest) {
   const p = req.nextUrl.pathname;
-  if (p.startsWith("/admin") && p !== "/admin/login") {
-    if ((await verify(req.cookies.get(ADMIN_COOKIE)?.value)) !== "admin") return NextResponse.redirect(new URL("/admin/login", req.url));
-  }
-  if (p.startsWith("/detailer") && p !== "/detailer/login") {
-    const v = await verify(req.cookies.get(DETAILER_COOKIE)?.value);
-    if (!v?.startsWith("d:")) return NextResponse.redirect(new URL("/detailer/login", req.url));
-  }
-  if (p.startsWith("/account") && p !== "/account/login") {
-    const v = await verify(req.cookies.get(CUSTOMER_COOKIE)?.value);
-    if (!v?.startsWith("c:")) return NextResponse.redirect(new URL("/account/login", req.url));
-  }
+  const to = (path: string) => NextResponse.redirect(new URL(path, req.url));
+  if (p.startsWith("/admin") && p !== "/admin/login" && !req.cookies.get(ADMIN_COOKIE)) return to("/admin/login");
+  if (p.startsWith("/detailer") && p !== "/detailer/login" && !req.cookies.get(DETAILER_COOKIE)) return to("/detailer/login");
+  if (p.startsWith("/account") && p !== "/account/login" && !req.cookies.get(CUSTOMER_COOKIE)) return to("/account/login");
   return NextResponse.next();
 }
 

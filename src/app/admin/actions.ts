@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { ADMIN_COOKIE, sign } from "@/lib/auth";
 import { requireAdmin } from "@/lib/session";
+import { changeAdminPassword, checkAdminPassword, setFirstAdminPassword } from "@/lib/adminPassword";
 import { getDb, schema } from "@/lib/db";
 import { setJobStatus } from "@/lib/jobs";
 import { freeDetailers } from "@/lib/availability";
@@ -17,11 +18,37 @@ import { lookupPostcode, normalisePostcode } from "@/lib/geo";
 const pence = (v: FormDataEntryValue | null) => Math.round(Number(String(v || "0").replace(/[£,\s]/g, "")) * 100);
 const str = (v: FormDataEntryValue | null) => String(v ?? "").trim();
 
-export async function adminLogin(fd: FormData) {
-  const ok = process.env.ADMIN_PASSWORD && str(fd.get("password")) === process.env.ADMIN_PASSWORD;
-  if (!ok) redirect("/admin/login?error=1");
+async function startAdminSession() {
   (await cookies()).set(ADMIN_COOKIE, await sign("admin", 14), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 14 * 86400 });
+}
+
+export async function adminLogin(fd: FormData) {
+  const ok = await checkAdminPassword(str(fd.get("password")));
+  if (!ok) {
+    await new Promise((r) => setTimeout(r, 1200)); // slows down guessing
+    redirect("/admin/login?error=1");
+  }
+  await startAdminSession();
   redirect("/admin");
+}
+
+/** First visit only: the owner chooses the back-office password. */
+export async function adminSetup(fd: FormData) {
+  const pw = str(fd.get("password"));
+  if (pw.length < 10) redirect("/admin/login?setup=short");
+  if (pw !== str(fd.get("confirm"))) redirect("/admin/login?setup=match");
+  if (!(await setFirstAdminPassword(pw))) redirect("/admin/login");
+  await startAdminSession();
+  redirect("/admin");
+}
+
+export async function adminChangePassword(fd: FormData) {
+  await requireAdmin();
+  const pw = str(fd.get("password"));
+  if (process.env.ADMIN_PASSWORD) redirect("/admin/settings?pw=env");
+  if (pw.length < 10 || pw !== str(fd.get("confirm"))) redirect("/admin/settings?pw=bad");
+  await changeAdminPassword(pw);
+  redirect("/admin/settings?pw=ok");
 }
 
 export async function adminLogout() {

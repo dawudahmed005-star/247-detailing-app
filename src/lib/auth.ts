@@ -1,20 +1,38 @@
-// Signed cookies for the back office and detailer app (HMAC-SHA256, Web Crypto so it also runs in middleware).
+// Signed cookies for the back office, detailer app and customer accounts (HMAC-SHA256 with Web Crypto).
+// The signing key is AUTH_SECRET if you set one; otherwise the app makes a random key once and keeps it in the database,
+// so the live site always has its own secret without anyone having to create one.
+import "server-only";
+import { sql } from "drizzle-orm";
+import { getDb } from "./db";
+export { ADMIN_COOKIE, CUSTOMER_COOKIE, DETAILER_COOKIE } from "./cookieNames";
+
 const enc = new TextEncoder();
-
-/** The live site must have its own AUTH_SECRET: without one, nobody can sign in (rather than everyone sharing a known key). */
-function secret() {
-  const s = process.env.AUTH_SECRET;
-  if (s && s.length >= 16) return s;
-  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is not set (or shorter than 16 characters). Add it in your host's environment variables.");
-  return "dev-secret-change-me";
-}
-
-async function key() {
-  return crypto.subtle.importKey("raw", enc.encode(secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-}
+const g = globalThis as unknown as { __secret?: Promise<string> };
 
 function b64(buf: ArrayBuffer) {
   return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function loadSecret(): Promise<string> {
+  const env = process.env.AUTH_SECRET;
+  if (env && env.length >= 16) return env;
+  const db = await getDb();
+  const fresh = b64(crypto.getRandomValues(new Uint8Array(32)).buffer as ArrayBuffer);
+  await db.execute(sql`insert into settings (key, value) values ('auth_secret', ${fresh}) on conflict (key) do nothing`);
+  const rows = await db.execute(sql`select value from settings where key = 'auth_secret'`);
+  const list = (Array.isArray(rows) ? rows : (rows as unknown as { rows: { value: string }[] }).rows) as { value: string }[];
+  const v = list[0]?.value;
+  if (!v) throw new Error("Could not load the signing key");
+  return v;
+}
+
+function secret() {
+  if (!g.__secret) g.__secret = loadSecret().catch((e) => { g.__secret = undefined; throw e; });
+  return g.__secret;
+}
+
+async function key() {
+  return crypto.subtle.importKey("raw", enc.encode(await secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 
 export async function sign(value: string, maxAgeDays = 30) {
@@ -26,22 +44,26 @@ export async function sign(value: string, maxAgeDays = 30) {
 
 export async function verify(token: string | undefined | null): Promise<string | null> {
   if (!token) return null;
-  try { secret(); } catch { return null; }
   const i = token.lastIndexOf(".");
   if (i < 0) return null;
   const payload = token.slice(0, i);
-  const expected = b64(await crypto.subtle.sign("HMAC", await key(), enc.encode(payload)));
+  let expected: string;
+  try { expected = b64(await crypto.subtle.sign("HMAC", await key(), enc.encode(payload))); } catch { return null; }
   if (expected !== token.slice(i + 1)) return null;
   const j = payload.lastIndexOf(".");
   if (Number(payload.slice(j + 1)) < Date.now()) return null;
   return payload.slice(0, j);
 }
 
-export const ADMIN_COOKIE = "247_admin";
-export const DETAILER_COOKIE = "247_detailer";
-export const CUSTOMER_COOKIE = "247_customer";
-
-/** SHA-256 of a value with the app secret, for storing one-time codes. */
+/** SHA-256 of a value with the app secret, for storing one-time codes and the back-office password. */
 export async function hashSecret(value: string) {
-  return b64(await crypto.subtle.digest("SHA-256", enc.encode(`${secret()}:${value}`)));
+  return b64(await crypto.subtle.digest("SHA-256", enc.encode(`${await secret()}:${value}`)));
+}
+
+/** Compares two strings without leaking how much of them matched. */
+export function sameText(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
 }

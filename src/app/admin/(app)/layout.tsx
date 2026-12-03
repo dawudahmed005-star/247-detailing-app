@@ -8,7 +8,7 @@ export const metadata = { title: "Back office", robots: { index: false } };
 const NAV = [
   ["/admin", "Dashboard"], ["/admin/jobs", "Jobs"], ["/admin/schedule", "Schedule"], ["/admin/customers", "Customers"],
   ["/admin/memberships", "Memberships"], ["/admin/enquiries", "Enquiries"], ["/admin/detailers", "Detailers"],
-  ["/admin/services", "Services & prices"], ["/admin/messages", "Messages"],
+  ["/admin/services", "Services & prices"], ["/admin/messages", "Messages"], ["/admin/settings", "Settings"],
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

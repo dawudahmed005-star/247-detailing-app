@@ -52,4 +52,5 @@ create table if not exists login_codes (
 create index if not exists login_codes_email_idx on login_codes (lower(email), created_at desc);
 alter table customers add column if not exists stripe_customer_id text;
 alter table vehicles add column if not exists hidden boolean not null default false;
+create table if not exists settings (key text primary key, value text not null, updated_at timestamptz not null default now());
 `;

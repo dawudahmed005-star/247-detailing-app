@@ -1,4 +1,7 @@
 // Starting prices (pence). Edit any of these later in the back office under Services & prices.
+/** On the live site starter PINs are random (the defaults are in the public code); on your computer they stay 2470 and 2471. */
+const starterPin = (dev: string) => (process.env.NODE_ENV === "production" && (process.env.NETLIFY_DB_URL || process.env.DATABASE_URL) ? String(1000 + Math.floor(Math.random() * 9000)) : dev);
+
 export const SEED_SERVICES = [
   { slug: "maintenance", name: "Maintenance", summary: "Keeps a cared-for car looking freshly detailed.", includes: "Safe two-bucket hand wash\nWheels, tyres and arches\nInterior vacuum and wipe-down\nGlass inside and out", durationMins: 90, priceStandard: 7900, priceSuv: 8900, priceSupercar: 10900, depositType: "flat", depositValue: 2000, featured: false, sort: 1 },
   { slug: "full-detail", name: "Full Detail", summary: "Inside and out, properly. Our most booked package.", includes: "Everything in Maintenance\nSnow foam and iron decontamination\nLeather clean and condition\nSpray sealant for gloss", durationMins: 210, priceStandard: 16900, priceSuv: 19900, priceSupercar: 23900, depositType: "flat", depositValue: 3000, featured: true, sort: 2 },
@@ -16,6 +19,6 @@ export const SEED_ADDONS = [
 ];
 
 export const SEED_DETAILERS = [
-  { name: "Lead detailer", bio: "Edit this profile in the back office: add your name, photo and a line about you.", pin: "2470", areas: "All areas", active: true },
-  { name: "Second detailer", bio: "Edit or switch off this profile in the back office.", pin: "2471", areas: "Central and West London", active: true },
+  { name: "Lead detailer", bio: "Edit this profile in the back office: add your name, photo and a line about you.", pin: starterPin("2470"), areas: "All areas", active: true },
+  { name: "Second detailer", bio: "Edit or switch off this profile in the back office.", pin: starterPin("2471"), areas: "Central and West London", active: true },
 ];
