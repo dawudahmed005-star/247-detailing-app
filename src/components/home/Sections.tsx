@@ -22,7 +22,7 @@ export function Hero({ kicker, title, accent, intro, bookHref = "/book", bookLab
           <Link href={secondaryHref} className="btn btn-outline">{secondaryLabel}</Link>
         </div>
       </div>
-      <div className="flex-[1_1_360px] min-w-0 relative aspect-square max-h-[500px] card !rounded-lg overflow-hidden flex flex-col items-center justify-center gap-5">
+      <div className="hidden lg:flex flex-[1_1_360px] min-w-0 relative aspect-square max-h-[500px] card !rounded-lg overflow-hidden flex-col items-center justify-center gap-5">
         <div aria-hidden className="sweep absolute inset-y-0 left-0 w-[22%] bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
         <div className="w-[74%] max-w-[380px]"><Logo width="100%" /></div>
         <div className="text-[13px] font-medium tracking-[0.7em] pl-[0.7em] text-chrome">DETAILING</div>
@@ -135,9 +135,12 @@ export function TrackingSection() {
   );
 }
 
+export const isPlaceholderBio = (bio: string | null) => !!bio && /^Edit (this profile|or switch off)/.test(bio);
+
 export async function DetailersSection() {
   const db = await getDb();
-  const ds = await db.select().from(schema.detailers).where(eq(schema.detailers.active, true));
+  // Starter profiles ("Edit this profile…") stay hidden until they're filled in from the back office.
+  const ds = (await db.select().from(schema.detailers).where(eq(schema.detailers.active, true))).filter((d) => !isPlaceholderBio(d.bio));
   if (!ds.length) return null;
   return (
     <section className="wrap flex flex-col gap-8 pb-[clamp(64px,8vw,110px)]">
@@ -162,7 +165,7 @@ export function MembershipsSection() {
           <div className="flex flex-col gap-4"><div className="label">Memberships</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Always clean.<br />Never think about it.</h2></div>
           <p className="max-w-[360px] text-[15px] leading-relaxed text-muted">Monthly plans for cars that need to look right every day. Pause or cancel any time.</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           {PLANS.map((p) => {
             const f = "featured" in p && p.featured;
             return (
