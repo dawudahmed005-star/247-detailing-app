@@ -24,9 +24,10 @@ export function SiteHeader() {
         <nav aria-label="Main" className="hidden lg:flex flex-wrap gap-x-7 gap-y-1 text-[15px] font-medium">
           <Link href="/services" className="hover:text-ignition">Services</Link>
           <Link href="/#memberships" className="hover:text-ignition">Memberships</Link>
-          <Link href="/#areas" className="hover:text-ignition">Areas</Link>
-          <Link href="/#track" className="hover:text-ignition">Live tracking</Link>
-          <Link href="/#faq" className="hover:text-ignition">FAQ</Link>
+          <Link href="/compare" className="hover:text-ignition">Prices</Link>
+          <Link href="/areas" className="hover:text-ignition">Areas</Link>
+          <Link href="/blog" className="hover:text-ignition">Guides</Link>
+          <Link href="/about" className="hover:text-ignition">About</Link>
           <Link href="/quote" className="hover:text-ignition">Get a quote</Link>
           <Link href="/account" className="hover:text-ignition">My bookings</Link>
         </nav>
@@ -64,10 +65,15 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3.5">
           <Logo width={140} title="247 Detailing" />
           <span className="text-[11px] font-semibold tracking-[0.5em] text-chrome">DETAILING</span>
-          <p className="text-sm text-muted max-w-xs">Mobile detailing for sports and high-end cars. London and surrounding areas. Open 24/7.</p>
+          <p className="text-sm text-muted max-w-xs">Showroom finish. Any hour. Mobile detailing across London, open 24/7.</p>
         </div>
         <div className="flex flex-col gap-2.5 text-[15px]">
-          <div className="label !text-muted mb-1">Contact</div>
+          <div className="label !text-muted mb-1">Company</div>
+          <Link href="/about" className="hover:text-ignition">About us</Link>
+          <Link href="/contact" className="hover:text-ignition">Contact</Link>
+          <Link href="/compare" className="hover:text-ignition">Compare packages</Link>
+          <Link href="/gift-vouchers" className="hover:text-ignition">Gift vouchers</Link>
+          <Link href="/blog" className="hover:text-ignition">Guides</Link>
           {site.phone && <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-ignition">{site.phone}</a>}
           {site.email && <a href={`mailto:${site.email}`} className="hover:text-ignition">{site.email}</a>}
           <a href={whatsappLink()} className="hover:text-ignition">WhatsApp</a>

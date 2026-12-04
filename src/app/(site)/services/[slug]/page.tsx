@@ -8,6 +8,7 @@ import { gbp, priceFor, durationLabel } from "@/lib/pricing";
 import { site } from "@/lib/site";
 import { Arrow } from "@/components/icons";
 import { FinalCta, Hero, HowItWorks, TrackingSection } from "@/components/home/Sections";
+import { POSTS } from "@/lib/blog";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +97,14 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <Link key={r.slug} href={`/services/${r.slug}`} className="card p-5 hover:border-ignition transition-colors flex flex-col gap-1.5"><b>{r.name}</b><span className="text-sm text-muted">{r.description.split(".")[0]}.</span></Link>
           ))}</div>
         </div>
+        {POSTS.some((p) => p.service === s.slug) && (
+          <div className="flex flex-col gap-5">
+            <h2 className="display text-[clamp(24px,3vw,36px)]">Guides</h2>
+            <div className="grid gap-3 sm:grid-cols-3">{POSTS.filter((p) => p.service === s.slug).slice(0, 3).map((p) => (
+              <Link key={p.slug} href={`/blog/${p.slug}`} className="card p-5 hover:border-ignition transition-colors flex flex-col gap-1.5"><b>{p.title}</b><span className="text-sm text-muted">{p.minutes} min read</span></Link>
+            ))}</div>
+          </div>
+        )}
         <div className="flex flex-col gap-4">
           <h2 className="display text-[clamp(24px,3vw,36px)]">{s.name} near you</h2>
           <div className="flex flex-wrap gap-2.5">{AREAS.map((a) => <Link key={a.slug} href={`/areas/${a.slug}`} className="px-4 py-2 rounded-full border border-line-2 text-[15px] hover:border-bone">{a.name}</Link>)}</div>
