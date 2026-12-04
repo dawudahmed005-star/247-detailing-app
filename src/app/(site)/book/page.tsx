@@ -7,6 +7,7 @@ import { ownBooking } from "@/lib/account";
 import { getDb, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { stripeEnabled } from "@/lib/stripe";
+import { regLookupEnabled } from "@/lib/regLookup";
 import type { Prefill } from "@/components/booking/BookingFlow";
 
 export const metadata: Metadata = { title: "Book a detail", description: "Book mobile car valeting and detailing in London. Pick your car type, see your price, add extras and choose a time." };
@@ -39,7 +40,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         {sp.cancelled && <p className="text-ignition">Payment was cancelled, so nothing was booked. Your details are below if you want to try again.</p>}
         <p className="text-chrome max-w-2xl">Standard hours 7am to 7pm. Out-of-hours call-outs from 7pm to 7am are available at double rate.</p>
       </div>
-      <BookingFlow catalog={catalog} initialService={sp.service} initialSize={sp.size} today={londonDateStr()} prefill={prefill} payOnline={stripeEnabled()} />
+      <BookingFlow catalog={catalog} initialService={sp.service} initialSize={sp.size} today={londonDateStr()} prefill={prefill} payOnline={stripeEnabled()} regLookup={regLookupEnabled()} />
     </div>
   );
 }

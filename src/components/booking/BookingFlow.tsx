@@ -1,4 +1,5 @@
 "use client";
+import { RegFinder, sizeLine } from "@/components/SizeFinder";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -63,10 +64,15 @@ function Modal({ title, children, footer, onClose }: { title: string; children: 
   );
 }
 
-export function BookingFlow({ catalog, initialService, initialSize, today, prefill, payOnline }: { catalog: Catalog; initialService?: string; initialSize?: string; today: string; prefill?: Prefill; payOnline: boolean }) {
+export function BookingFlow({ catalog, initialService, initialSize, today, prefill, payOnline, regLookup = false }: { catalog: Catalog; initialService?: string; initialSize?: string; today: string; prefill?: Prefill; payOnline: boolean; regLookup?: boolean }) {
   const [step, setStep] = useState(0);
   const [type, setType] = useState(vehicleType(prefill?.size ?? initialSize)?.id ?? "");
   const [car, setCar] = useState(prefill?.car ?? { make: "", model: "", colour: "", reg: "" });
+  // Size picked by hand wins over the one we work out from the make and model.
+  const [typeTouched, setTypeTouched] = useState(!!(prefill?.size ?? initialSize));
+  const carSize = sizeLine(car.make, car.model);
+  const carSizeId = carSize?.size;
+  useEffect(() => { if (carSizeId && !typeTouched) setType(carSizeId); }, [carSizeId, typeTouched]);
   const [serviceId, setServiceId] = useState<number | null>(prefill?.serviceId ?? catalog.services.find((s) => s.slug === initialService)?.id ?? null);
   const [addonIds, setAddonIds] = useState<number[]>(prefill?.addonIds ?? []);
   const [extrasOpen, setExtrasOpen] = useState(false);
@@ -212,22 +218,29 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
         <div className="card p-[clamp(18px,3vw,32px)] flex flex-col gap-6">
           {step === 0 && (
             <>
-              <div className="flex flex-col gap-1.5"><h2 className="display text-2xl">What size is your car?</h2><p className="text-sm text-muted">Prices are set by the size of your car. Find yours in the examples. Not sure? Pick the closest size.</p></div>
+              <div className="flex flex-col gap-1.5"><h2 className="display text-2xl">What’s your car?</h2><p className="text-sm text-muted">Prices are set by the size of your car. Tell us what you drive and we’ll pick the size for you.</p></div>
+              {regLookup && <RegFinder onFound={(r) => { setCar({ make: r.make, model: r.model, colour: car.colour || r.colour, reg: r.reg }); if (r.size) { setType(r.size); setTypeTouched(false); } }} />}
+              <div className="grid gap-4 grid-cols-2">
+                <label className="field">Make<input className="input" value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value })} placeholder="BMW" autoComplete="off" /></label>
+                <label className="field">Model<input className="input" value={car.model} onChange={(e) => setCar({ ...car, model: e.target.value })} placeholder="X5" autoComplete="off" /></label>
+                <label className="field">Colour (optional)<input className="input" value={car.colour} onChange={(e) => setCar({ ...car, colour: e.target.value })} /></label>
+                <label className="field">Reg (optional)<input className="input uppercase" value={car.reg} onChange={(e) => setCar({ ...car, reg: e.target.value })} /></label>
+              </div>
+              <div role="status" aria-live="polite">
+                {carSize ? (type === carSize.size
+                  ? <p className="text-sm flex items-center gap-2"><Check /> <span>A {car.make} {car.model} is {carSize.a} <b>{carSize.label}</b>{carSize.note}. We’ve picked it for you.</span></p>
+                  : <p className="text-sm flex flex-wrap items-center gap-2"><span>A {car.make} {car.model} is usually {carSize.a} <b>{carSize.label}</b>{carSize.note}.</span><button type="button" className="underline text-ignition" onClick={() => { setType(carSize.size); setTypeTouched(false); }}>Use {carSize.label}</button></p>)
+                  : car.make.trim() && car.model.trim().length > 1 ? <p className="text-sm text-chrome">We don’t have that model listed yet. Pick the closest size below.</p> : null}
+              </div>
               <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2">
                 {VEHICLE_TYPES.map((v) => (
-                  <button key={v.id} type="button" onClick={() => setType(v.id)} aria-pressed={type === v.id}
+                  <button key={v.id} type="button" onClick={() => { setType(v.id); setTypeTouched(true); }} aria-pressed={type === v.id}
                     className={`text-left p-4 rounded-md border min-h-[72px] flex flex-col gap-1.5 ${type === v.id ? "border-ignition bg-ignition/10" : "border-line-2 hover:border-bone"}`}>
                     <span className="font-semibold flex justify-between gap-2">{v.label}{type === v.id && <Check />}</span>
                     <span className="text-sm text-chrome">{v.kinds}</span>
                     <span className="text-xs text-muted leading-relaxed">{v.examples}</span>
                   </button>
                 ))}
-              </div>
-              <div className="grid gap-4 grid-cols-2">
-                <label className="field">Make<input className="input" value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value })} placeholder="Porsche" autoComplete="off" /></label>
-                <label className="field">Model<input className="input" value={car.model} onChange={(e) => setCar({ ...car, model: e.target.value })} placeholder="Macan" autoComplete="off" /></label>
-                <label className="field">Colour (optional)<input className="input" value={car.colour} onChange={(e) => setCar({ ...car, colour: e.target.value })} /></label>
-                <label className="field">Reg (optional)<input className="input uppercase" value={car.reg} onChange={(e) => setCar({ ...car, reg: e.target.value })} /></label>
               </div>
             </>
           )}

@@ -1,4 +1,6 @@
 import { CarSizeGuide } from "@/components/CarSizeGuide";
+import { SizeChecker } from "@/components/SizeFinder";
+import { regLookupEnabled } from "@/lib/regLookup";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog";
@@ -80,6 +82,7 @@ export default async function Compare() {
       <section id="sizes" className="wrap pb-[clamp(40px,6vw,72px)] flex flex-col gap-5">
           <h2 className="display text-[clamp(26px,3.4vw,40px)]">Which size is my car?</h2>
           <p className="text-sm text-muted max-w-[60ch]">Find your car below. Not listed or not sure? Pick the closest size, or message us a photo and we’ll tell you.</p>
+          <SizeChecker regEnabled={regLookupEnabled()} />
           <CarSizeGuide />
         </section>
 
