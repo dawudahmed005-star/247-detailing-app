@@ -65,7 +65,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <aside className="card p-7 flex flex-col gap-4 self-start">
             <div className="label">Price</div>
             {s.quoteOnly ? (
-              <p className="text-chrome">Priced to your fleet and schedule. Send us the details for a quote.</p>
+              <p className="text-chrome">{s.quoteNote ?? "Priced to your fleet and schedule. Send us the details for a quote."}</p>
             ) : (
               <>
                 <div><span className="text-muted text-sm">{addon ? "Add-on from" : "From"}</span><div className="display text-5xl leading-none mt-1">{from !== null ? gbp(from) : "—"}</div></div>

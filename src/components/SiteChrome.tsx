@@ -5,6 +5,8 @@ import { site, whatsappLink } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
 import { SEO_SERVICES } from "@/lib/seoServices";
 
+const POPULAR = ["24-hour-car-detailing", "mobile-car-valeting", "full-valet", "car-detailing", "paint-correction", "ceramic-coating", "supercar-detailing", "interior-valet", "odour-removal", "fleet-and-commercial"];
+
 export function PromoBar() {
   return (
     <div className="bg-ignition text-ink text-center px-5 py-2.5 text-sm font-semibold">
@@ -16,19 +18,18 @@ export function PromoBar() {
 export function SiteHeader() {
   return (
     <header className="border-b border-graphite sticky top-0 z-40 bg-ink/95 backdrop-blur">
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
+      <div className="wrap flex items-center justify-between gap-x-6 py-4">
         <Link href="/" className="flex items-center gap-3.5" aria-label="247 Detailing home">
           <Logo width={96} title={null} />
           <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.5em] text-chrome">DETAILING</span>
         </Link>
-        <nav aria-label="Main" className="hidden lg:flex flex-wrap gap-x-7 gap-y-1 text-[15px] font-medium">
+        <nav aria-label="Main" className="hidden xl:flex gap-x-6 text-[15px] font-medium">
           <Link href="/services" className="hover:text-ignition">Services</Link>
           <Link href="/#memberships" className="hover:text-ignition">Memberships</Link>
           <Link href="/compare" className="hover:text-ignition">Prices</Link>
           <Link href="/areas" className="hover:text-ignition">Areas</Link>
           <Link href="/blog" className="hover:text-ignition">Guides</Link>
           <Link href="/about" className="hover:text-ignition">About</Link>
-          <Link href="/quote" className="hover:text-ignition">Get a quote</Link>
           <Link href="/account" className="hover:text-ignition">My bookings</Link>
         </nav>
         <div className="flex items-center gap-2">
@@ -36,8 +37,18 @@ export function SiteHeader() {
             <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hidden sm:inline-flex btn btn-outline !min-h-[46px] !px-3.5" aria-label={`Call ${site.phone}`}><Phone /></a>
           )}
           <a href={whatsappLink("Hi 247 Detailing, I'd like to book a detail")} className="hidden sm:inline-flex btn btn-outline !min-h-[46px] !px-3.5" aria-label="Message us on WhatsApp"><Chat /></a>
-          <Link href="/account" className="lg:hidden btn btn-outline !min-h-[46px] !px-3.5" aria-label="My bookings"><User /></Link>
-          <Link href="/book" className="btn btn-primary !min-h-[46px]">Book now</Link>
+          <Link href="/account" className="hidden sm:inline-flex xl:hidden btn btn-outline !min-h-[46px] !px-3.5" aria-label="My bookings"><User /></Link>
+          <details className="xl:hidden">
+            <summary className="list-none [&::-webkit-details-marker]:hidden btn btn-outline !min-h-[46px] !px-3.5 cursor-pointer" aria-label="Menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </summary>
+            <div className="absolute left-0 right-0 top-full bg-ink border-b border-graphite shadow-2xl px-[clamp(20px,4vw,48px)] py-4 flex flex-col text-[17px]">
+              {[["/services", "All services"], ["/compare", "Prices"], ["/#memberships", "Memberships"], ["/areas", "Areas"], ["/blog", "Guides"], ["/about", "About"], ["/contact", "Contact"], ["/quote", "Photo quote"], ["/account", "My bookings"]].map(([h, l]) => (
+                <Link key={h} href={h} className="py-2 font-medium hover:text-ignition">{l}</Link>
+              ))}
+            </div>
+          </details>
+          <Link href="/book" className="btn btn-primary !min-h-[46px] whitespace-nowrap">Book now</Link>
         </div>
       </div>
     </header>
@@ -84,7 +95,8 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2.5 text-[15px]">
           <div className="label !text-muted mb-1">Services</div>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-chrome">
-            {SEO_SERVICES.map((s) => <Link key={s.slug} href={`/services/${s.slug}`} className="hover:text-ignition">{s.name}</Link>)}
+            {POPULAR.map((slug) => SEO_SERVICES.find((x) => x.slug === slug)).filter(Boolean).map((s) => <Link key={s!.slug} href={`/services/${s!.slug}`} className="hover:text-ignition">{s!.name}</Link>)}
+            <Link href="/services" className="text-ignition font-semibold">All {SEO_SERVICES.length} services →</Link>
           </div>
         </div>
         <div className="flex flex-col gap-2.5 text-[15px]">

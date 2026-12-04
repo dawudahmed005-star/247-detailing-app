@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SEO_SERVICES } from "@/lib/seoServices";
+import { SEO_SERVICES, SERVICE_GROUPS } from "@/lib/seoServices";
 import { FinalCta, Hero } from "@/components/home/Sections";
 
 export const metadata: Metadata = {
@@ -9,15 +9,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
-const GROUPS = ["Cleaning", "Paint and protection", "Extras", "Who we work for"] as const;
+const groupId = (g: string) => g.toLowerCase().replace(/[^a-z]+/g, "-");
 
 export default function ServicesIndex() {
   return (
     <>
       <Hero kicker="Services · London · Open 24/7" title="Everything your car needs." accent="Any hour." intro="From a weekly hand wash to paint correction and ceramic coating, all done at your home, office or car park, day or night." secondaryHref="/#services" secondaryLabel="See prices" />
       <section className="wrap pb-[clamp(56px,7vw,96px)] flex flex-col gap-14">
-        {GROUPS.map((g) => (
-          <div key={g} className="flex flex-col gap-5">
+        {SERVICE_GROUPS.map((g) => (
+          <div key={g} id={groupId(g)} className="flex flex-col gap-5 scroll-mt-28">
             <h2 className="display text-[clamp(26px,3.4vw,40px)]">{g}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {SEO_SERVICES.filter((s) => s.group === g).map((s) => (

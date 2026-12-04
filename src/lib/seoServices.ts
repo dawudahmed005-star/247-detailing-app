@@ -2,6 +2,11 @@
 // `service` ties a page to a bookable package (its live price and a pre-filled booking link);
 // `addon` ties it to an extra. Edit the words here; prices always come from the back office.
 
+import { MORE_SERVICES } from "./seoServicesMore";
+
+export const SERVICE_GROUPS = ["Car wash", "Valeting", "Detailing", "Interior", "Repairs and extras", "Commercial and other vehicles"] as const;
+export type ServiceGroup = (typeof SERVICE_GROUPS)[number];
+
 export type SeoService = {
   slug: string;
   name: string; // what people search for
@@ -18,8 +23,9 @@ export type SeoService = {
   service?: string;
   addon?: string;
   quoteOnly?: boolean;
+  quoteNote?: string; // shown in the price box for quote-only pages
   related: string[];
-  group: "Cleaning" | "Paint and protection" | "Extras" | "Who we work for";
+  group: ServiceGroup;
 };
 
 export const SEO_SERVICES: SeoService[] = [
@@ -45,7 +51,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "full-detail",
     related: ["mobile-car-valeting", "car-detailing", "supercar-detailing"],
-    group: "Cleaning",
+    group: "Valeting",
   },
   {
     slug: "mobile-car-valeting",
@@ -69,7 +75,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "maintenance",
     related: ["mobile-car-wash", "interior-cleaning", "car-detailing"],
-    group: "Cleaning",
+    group: "Valeting",
   },
   {
     slug: "mobile-car-wash",
@@ -93,7 +99,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "maintenance",
     related: ["mobile-car-valeting", "24-hour-car-detailing", "wheels-off-cleaning"],
-    group: "Cleaning",
+    group: "Car wash",
   },
   {
     slug: "car-detailing",
@@ -117,7 +123,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "full-detail",
     related: ["paint-enhancement", "interior-cleaning", "ceramic-coating"],
-    group: "Cleaning",
+    group: "Detailing",
   },
   {
     slug: "interior-cleaning",
@@ -141,7 +147,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "full-detail",
     related: ["pet-hair-removal", "leather-cleaning-and-protection", "car-detailing"],
-    group: "Cleaning",
+    group: "Interior",
   },
   {
     slug: "paint-enhancement",
@@ -165,7 +171,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "enhancement",
     related: ["paint-correction", "ceramic-coating", "car-detailing"],
-    group: "Paint and protection",
+    group: "Detailing",
   },
   {
     slug: "paint-correction",
@@ -189,7 +195,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "paint-correction",
     related: ["ceramic-coating", "paint-enhancement", "supercar-detailing"],
-    group: "Paint and protection",
+    group: "Detailing",
   },
   {
     slug: "ceramic-coating",
@@ -213,7 +219,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "ceramic-coating",
     related: ["paint-correction", "new-car-protection", "mobile-car-wash"],
-    group: "Paint and protection",
+    group: "Detailing",
   },
   {
     slug: "new-car-protection",
@@ -237,7 +243,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "ceramic-coating",
     related: ["ceramic-coating", "paint-enhancement", "supercar-detailing"],
-    group: "Paint and protection",
+    group: "Detailing",
   },
   {
     slug: "supercar-detailing",
@@ -261,7 +267,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     service: "full-detail",
     related: ["paint-correction", "ceramic-coating", "24-hour-car-detailing"],
-    group: "Who we work for",
+    group: "Detailing",
   },
   {
     slug: "fleet-and-commercial",
@@ -285,7 +291,7 @@ export const SEO_SERVICES: SeoService[] = [
     ],
     quoteOnly: true,
     related: ["24-hour-car-detailing", "mobile-car-valeting", "supercar-detailing"],
-    group: "Who we work for",
+    group: "Commercial and other vehicles",
   },
   {
     slug: "headlight-restoration",
@@ -310,7 +316,7 @@ export const SEO_SERVICES: SeoService[] = [
     addon: "Headlight restoration",
     service: "maintenance",
     related: ["car-detailing", "engine-bay-cleaning", "paint-enhancement"],
-    group: "Extras",
+    group: "Repairs and extras",
   },
   {
     slug: "engine-bay-cleaning",
@@ -335,7 +341,7 @@ export const SEO_SERVICES: SeoService[] = [
     addon: "Engine bay clean",
     service: "full-detail",
     related: ["car-detailing", "headlight-restoration", "wheels-off-cleaning"],
-    group: "Extras",
+    group: "Repairs and extras",
   },
   {
     slug: "pet-hair-removal",
@@ -359,7 +365,7 @@ export const SEO_SERVICES: SeoService[] = [
     addon: "Pet hair removal",
     service: "maintenance",
     related: ["interior-cleaning", "mobile-car-valeting", "leather-cleaning-and-protection"],
-    group: "Extras",
+    group: "Interior",
   },
   {
     slug: "leather-cleaning-and-protection",
@@ -383,7 +389,7 @@ export const SEO_SERVICES: SeoService[] = [
     addon: "Leather protection",
     service: "full-detail",
     related: ["interior-cleaning", "car-detailing", "new-car-protection"],
-    group: "Extras",
+    group: "Interior",
   },
   {
     slug: "wheels-off-cleaning",
@@ -407,8 +413,9 @@ export const SEO_SERVICES: SeoService[] = [
     addon: "Wheels-off clean",
     service: "full-detail",
     related: ["supercar-detailing", "engine-bay-cleaning", "ceramic-coating"],
-    group: "Extras",
+    group: "Repairs and extras",
   },
+  ...MORE_SERVICES,
 ];
 
 export const seoService = (slug: string) => SEO_SERVICES.find((s) => s.slug === slug);
