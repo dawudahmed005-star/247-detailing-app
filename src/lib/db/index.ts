@@ -2,6 +2,7 @@ import "server-only";
 import { drizzle as drizzlePg } from "drizzle-orm/postgres-js";
 import { drizzle as drizzleLite } from "drizzle-orm/pglite";
 import postgres from "postgres";
+import { sql } from "drizzle-orm";
 import * as schema from "./schema";
 import { DDL } from "./ddl";
 import { SEED_ADDONS, SEED_DETAILERS, SEED_SERVICES } from "./seed";
@@ -32,13 +33,26 @@ async function create(): Promise<{ db: DB; exec: ((sql: string) => Promise<unkno
 }
 
 async function prepare(db: DB, exec: ((s: string) => Promise<unknown>) | null) {
-  if (exec) await exec(DDL);
+  if (exec) {
+    await exec(DDL);
+    // Outside Netlify, apply later migrations once (Netlify applies them itself on deploy).
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const dir = process.cwd() + "/netlify/database/migrations";
+    const rowsOf = (r: unknown) => ((r as { rows?: unknown[] }).rows ?? (r as unknown[])) as { key: string }[];
+    const done = new Set(rowsOf(await db.execute(sql`select key from settings where key like 'migration:%'`)).map((r) => r.key.slice(10)));
+    for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql") && f >= "0003").sort()) {
+      if (done.has(f)) continue;
+      await exec(readFileSync(`${dir}/${f}`, "utf8"));
+      await db.execute(sql`insert into settings (key, value) values (${"migration:" + f}, ${new Date().toISOString()}) on conflict (key) do nothing`);
+    }
+  }
   const existing = await db.select({ id: schema.services.id }).from(schema.services).limit(1);
   if (existing.length === 0) {
     await db.insert(schema.services).values(SEED_SERVICES);
     await db.insert(schema.addons).values(SEED_ADDONS);
-    await db.insert(schema.detailers).values(SEED_DETAILERS);
   }
+  const ds = await db.select({ id: schema.detailers.id }).from(schema.detailers).limit(1);
+  if (ds.length === 0) await db.insert(schema.detailers).values(SEED_DETAILERS);
 }
 
 export async function getDb(): Promise<DB> {

@@ -4,7 +4,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { updateJob } from "../../../actions";
 import { STATUSES, STATUS_LABEL } from "@/lib/jobs";
-import { gbp, SIZES } from "@/lib/pricing";
+import { gbp, SIZES, vehicleType } from "@/lib/pricing";
 import { fmt, londonDateStr } from "@/lib/time";
 import { PageHead, Saved, Status } from "@/components/admin/ui";
 import { site } from "@/lib/site";
@@ -55,7 +55,7 @@ export default async function Job({ params, searchParams }: { params: Promise<{ 
             <Link href={`/admin/customers/${c.id}`} className="underline">{c.name}</Link>
             <a href={`tel:${c.phone}`}>{c.phone}</a><a href={`mailto:${c.email}`}>{c.email}</a>
             <div className="font-semibold text-base mt-3">Car</div>
-            <div>{v.make} {v.model}{v.colour && `, ${v.colour}`}{v.reg && ` · ${v.reg}`} · {SIZES.find((x) => x.id === v.size)?.short}</div>
+            <div>{v.make} {v.model}{v.colour && `, ${v.colour}`}{v.reg && ` · ${v.reg}`} · {vehicleType(v.size)?.label}</div>
             <div className="font-semibold text-base mt-3">Where</div>
             <div>{b.address}, {b.postcode}</div>
             {b.parkingNotes && <div className="text-[#6B6D72]">{b.parkingNotes}</div>}

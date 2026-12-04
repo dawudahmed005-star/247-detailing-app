@@ -15,7 +15,6 @@ export const SEED_ADDONS = [
   { name: "Pet hair removal", description: "Seats, carpets and boot", price: 3000, durationMins: 30, sort: 2 },
   { name: "Headlight restoration", description: "Sand, polish and UV-seal both headlights", price: 6000, durationMins: 45, sort: 3 },
   { name: "Leather protection", description: "Ceramic leather coating on seats", price: 4500, durationMins: 30, sort: 4 },
-  { name: "Wheels-off clean", description: "Barrels, calipers and arches, wheels sealed", price: 8000, durationMins: 90, sort: 5 },
 ];
 
 export const SEED_DETAILERS = [

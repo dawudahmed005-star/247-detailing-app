@@ -96,7 +96,7 @@ export async function createJob(fd: FormData) {
   const pc = normalisePostcode(str(fd.get("postcode")));
   if (!pc) redirect("/admin/jobs/new?error=postcode");
   const [svc] = await db.select().from(schema.services).where(eq(schema.services.id, Number(fd.get("serviceId"))));
-  const size = str(fd.get("size")) || "standard";
+  const size = str(fd.get("size")) || "hatchback";
   const [h, m] = str(fd.get("time")).split(":").map(Number);
   const start = londonTime(str(fd.get("date")), h || 9, m || 0);
   const end = new Date(start.getTime() + svc.durationMins * 60000);
@@ -132,7 +132,10 @@ export async function saveService(fd: FormData) {
   const db = await getDb();
   await db.update(schema.services).set({
     name: str(fd.get("name")), summary: str(fd.get("summary")), includes: str(fd.get("includes")),
-    durationMins: Number(fd.get("durationMins")) || 60, priceStandard: pence(fd.get("priceStandard")), priceSuv: pence(fd.get("priceSuv")), priceSupercar: pence(fd.get("priceSupercar")),
+    durationMins: Number(fd.get("durationMins")) || 60,
+    priceSmall: pence(fd.get("priceSmall")), priceMedium: pence(fd.get("priceMedium")), priceLarge: pence(fd.get("priceLarge")), priceXl: pence(fd.get("priceXl")),
+    priceStandard: pence(fd.get("priceMedium")), priceSuv: pence(fd.get("priceLarge")), priceSupercar: pence(fd.get("priceXl")),
+    details: str(fd.get("details")) || null, category: str(fd.get("category")) === "detail" ? "detail" : "valet", nightOk: fd.get("nightOk") === "on",
     depositType: str(fd.get("depositType")) === "percent" ? "percent" : "flat",
     depositValue: str(fd.get("depositType")) === "percent" ? Number(fd.get("depositValue")) : pence(fd.get("depositValue")),
     featured: fd.get("featured") === "on", active: fd.get("active") === "on",

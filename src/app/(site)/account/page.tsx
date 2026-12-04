@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireCustomer } from "@/lib/session";
 import { changeRule, getAccount, type AccountBooking } from "@/lib/account";
-import { PLANS, SIZES, gbp } from "@/lib/pricing";
+import { PLANS, SIZES, price, vehicleType } from "@/lib/pricing";
 import { fmt } from "@/lib/time";
 import { stripeEnabled } from "@/lib/stripe";
 import { whatsappLink } from "@/lib/site";
@@ -26,7 +26,7 @@ function NextCard({ b }: { b: AccountBooking }) {
       <dl className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-1.5 text-[15px]">
         <dt className="text-muted">Detailer</dt><dd>{b.detailer ?? "We’ll confirm"}</dd>
         <dt className="text-muted">Where</dt><dd>{b.address}, {b.postcode}</dd>
-        <dt className="text-muted">To pay</dt><dd>{b.balancePaid ? "Paid in full" : `${gbp(b.priceTotal - b.depositAmount)} on the day (deposit ${gbp(b.depositAmount)} paid)`}</dd>
+        <dt className="text-muted">To pay</dt><dd>{b.balancePaid ? "Paid in full" : `${price(b.priceTotal - b.depositAmount)} on the day (deposit ${price(b.depositAmount)} paid)`}</dd>
         <dt className="text-muted">Reference</dt><dd className="font-mono">{b.code}</dd>
       </dl>
       <div className="flex flex-wrap gap-3">
@@ -42,7 +42,7 @@ function Row({ b, past }: { b: AccountBooking; past?: boolean }) {
     <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 border-b border-line">
       <div className="flex flex-col gap-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2.5"><b>{fmt.day(b.startsAt)}, {fmt.time(b.startsAt)}</b><Pill s={b.status} /></div>
-        <div className="text-muted text-[15px]">{b.service} · {b.car} · {gbp(b.priceTotal)}</div>
+        <div className="text-muted text-[15px]">{b.service} · {b.car} · {price(b.priceTotal)}</div>
       </div>
       <div className="flex flex-wrap gap-2">
         {past ? (
@@ -99,7 +99,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <h2 className="display text-xl">Membership</h2>
             {membership && plan ? (
               <>
-                <div className="flex flex-wrap items-baseline justify-between gap-2"><b className="text-lg">{plan.name}</b><span className="text-muted">{gbp(membership.priceMonthly)}/month</span></div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2"><b className="text-lg">{plan.name}</b><span className="text-muted">{price(membership.priceMonthly)}/month</span></div>
                 <p className="text-[15px] text-chrome">{plan.summary}. Status: <b className="text-bone">{membership.status}</b>.</p>
                 {stripeEnabled() ? (
                   <form action={openBilling}><button className="btn btn-outline w-full">Change card, pause or cancel</button></form>
@@ -115,7 +115,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               </>
             ) : (
               <>
-                <p className="text-[15px] text-chrome">Keep your car right every week from {gbp(PLANS[0].price)} a month, with the same detailer each visit.</p>
+                <p className="text-[15px] text-chrome">Keep your car right every week from {price(PLANS[0].price)} a month, with the same detailer each visit.</p>
                 <Link href="/#memberships" className="btn btn-outline">See plans</Link>
               </>
             )}
@@ -127,7 +127,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <ul className="flex flex-col">
                 {cars.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 border-b border-line">
-                    <div><div className="font-semibold">{c.make} {c.model}</div><div className="text-sm text-muted">{SIZES.find((s) => s.id === c.size)?.short}{c.reg ? ` · ${c.reg}` : ""}</div></div>
+                    <div><div className="font-semibold">{c.make} {c.model}</div><div className="text-sm text-muted">{vehicleType(c.size)?.label}{c.reg ? ` · ${c.reg}` : ""}</div></div>
                     <form action={removeMyCar}><input type="hidden" name="id" value={c.id} /><button className="text-sm underline text-muted min-h-[44px]">Remove</button></form>
                   </li>
                 ))}
@@ -138,7 +138,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <form action={addMyCar} className="grid gap-3 mt-4 grid-cols-2">
                 <label className="field">Make<input className="input" name="make" required /></label>
                 <label className="field">Model<input className="input" name="model" required /></label>
-                <label className="field col-span-2">Size<select className="input" name="size" defaultValue="standard">{SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+                <label className="field col-span-2">Car type<select className="input" name="size" defaultValue="hatchback">{SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
                 <label className="field col-span-2">Registration (optional)<input className="input uppercase" name="reg" /></label>
                 <button className="btn btn-outline col-span-2">Save car</button>
               </form>

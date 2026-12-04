@@ -1,15 +1,16 @@
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
-import { depositFor, priceFor, SIZES, gbp } from "./pricing";
+import { allowedOutOfHours, depositFor, fitsStandardHours, gbp, isOutOfHours, quote, vehicleType } from "./pricing";
 import { bookingCode } from "./codes";
 import { freeDetailers } from "./availability";
-import { isCovered, lookupPostcode, normalisePostcode } from "./geo";
+import { coverage, normalisePostcode } from "./geo";
 import { notify } from "./notify";
 import { fmt } from "./time";
 import { site } from "./site";
 
 export type BookingInput = {
+  /** Car type id (see VEHICLE_TYPES). */
   size: string; make: string; model: string; colour?: string; reg?: string;
   serviceId: number; addonIds: number[]; postcode: string; address: string; parkingNotes?: string;
   start: string; detailerId?: number | null; name: string; email: string; phone: string;
@@ -43,13 +44,14 @@ export async function upsertVehicle(customerId: number, v: { make: string; model
 
 export async function createBooking(input: BookingInput) {
   const db = await getDb();
-  const size = SIZES.find((s) => s.id === input.size)?.id;
-  if (!size) throw new BookingError("Choose your car size.");
+  const type = vehicleType(input.size);
+  if (!type) throw new BookingError("Choose your car type.");
   if (!input.make?.trim() || !input.model?.trim()) throw new BookingError("Tell us the make and model.");
   if (!input.name?.trim() || !/^\S+@\S+\.\S+$/.test(input.email || "") || (input.phone || "").replace(/\D/g, "").length < 10) throw new BookingError("Check your name, email and phone number.");
   const pc = normalisePostcode(input.postcode || "");
   if (!pc) throw new BookingError("Enter a valid UK postcode.");
-  if (!isCovered(pc)) throw new BookingError("That postcode is outside our usual area. Send us a quote request and we’ll see what we can do.");
+  const cov = await coverage(pc);
+  if (cov.zone === "quote") throw new BookingError("That address is further than we book online. Send us a quote request and we’ll price the travel for you.");
   if (!input.address?.trim()) throw new BookingError("Add the address or where the car is parked.");
 
   const [svc] = await db.select().from(schema.services).where(and(eq(schema.services.id, input.serviceId), eq(schema.services.active, true)));
@@ -59,37 +61,58 @@ export async function createBooking(input: BookingInput) {
   if (isNaN(start.getTime()) || start.getTime() < Date.now() + 60 * 60000) throw new BookingError("Pick a time at least two hours from now.");
   const duration = svc.durationMins + ads.reduce((s, a) => s + a.durationMins, 0);
   const end = new Date(start.getTime() + duration * 60000);
+  if (!allowedOutOfHours(svc, duration) && !fitsStandardHours(start, duration))
+    throw new BookingError(`${svc.name} can only be booked in standard hours (7am to 7pm). Please pick a daytime start.`);
 
   const free = await freeDetailers(start, end);
   const detailer = input.detailerId ? free.find((d) => d.id === input.detailerId) : free[0];
   if (!detailer) throw new BookingError("Sorry, that slot has just been taken. Please pick another time.");
 
-  const total = priceFor(svc, size) + ads.reduce((s, a) => s + a.price, 0);
+  const q = quote({ service: svc, typeId: type.id, addons: ads, start, durationMins: duration, miles: cov.miles, congestionZone: cov.congestion });
+  const total = q.total;
   const deposit = depositFor(svc, total);
-  const geo = await lookupPostcode(pc);
   const customerId = await upsertCustomer(input.name.trim(), input.email.trim(), input.phone.trim());
-  const veh = await upsertVehicle(customerId, { make: input.make, model: input.model, size, colour: input.colour, reg: input.reg });
+  const veh = await upsertVehicle(customerId, { make: input.make, model: input.model, size: type.id, colour: input.colour, reg: input.reg });
   const code = bookingCode();
   const [b] = await db.insert(schema.bookings).values({
     code, customerId, vehicleId: veh.id, serviceId: svc.id, detailerId: detailer.id, startsAt: start, endsAt: end,
-    address: input.address.trim(), postcode: pc, lat: geo?.lat ?? null, lng: geo?.lng ?? null, parkingNotes: input.parkingNotes?.trim() || null,
+    address: input.address.trim(), postcode: pc, lat: cov.lat, lng: cov.lng, parkingNotes: input.parkingNotes?.trim() || null,
     addons: ads.map((a) => ({ id: a.id, name: a.name, price: a.price })), priceTotal: total, depositAmount: deposit,
+    vehicleType: type.id, breakdown: q.lines,
   }).returning();
-  return { booking: b, service: svc, detailer };
+  return { booking: b, service: svc, detailer, outOfHours: isOutOfHours(start) };
 }
 
+async function sendConfirmation(b: typeof schema.bookings.$inferSelect) {
+  const db = await getDb();
+  const [c] = await db.select().from(schema.customers).where(eq(schema.customers.id, b.customerId));
+  const [s] = await db.select().from(schema.services).where(eq(schema.services.id, b.serviceId));
+  const link = `${site.url}/track/${b.code}`;
+  const lines = (b.breakdown?.length ? b.breakdown : [{ label: s.name, amount: b.priceTotal }]).map((l) => `  ${l.label}: ${gbp(l.amount)}`).join("\n");
+  const pay = b.depositPaid ? `Deposit paid: ${gbp(b.depositAmount)}. Balance on the day: ${gbp(b.priceTotal - b.depositAmount)}.` : `Total ${gbp(b.priceTotal)}, paid on the day when you're happy.`;
+  await notify({
+    bookingId: b.id, email: c.email, phone: c.phone,
+    subject: `Booked: ${s.name}, ${fmt.long(b.startsAt)}`,
+    body: `Hi ${c.name.split(" ")[0]}, you're booked in with 247 Detailing for a ${s.name} on ${fmt.long(b.startsAt)} at ${b.postcode}.\n\n${lines}\n\n${pay}\n\nYour detailer will message you with how far away they are. Follow your booking: ${link}\n\nSee, move or cancel your bookings any time: ${site.url}/account`,
+  });
+}
+
+/** Payment taken (Stripe): mark the deposit paid and confirm. */
 export async function confirmBooking(code: string) {
   const db = await getDb();
   const [b] = await db.select().from(schema.bookings).where(eq(schema.bookings.code, code));
   if (!b || b.depositPaid) return b;
-  await db.update(schema.bookings).set({ depositPaid: true, status: "confirmed" }).where(eq(schema.bookings.id, b.id));
-  const [c] = await db.select().from(schema.customers).where(eq(schema.customers.id, b.customerId));
-  const [s] = await db.select().from(schema.services).where(eq(schema.services.id, b.serviceId));
-  const link = `${site.url}/track/${b.code}`;
-  await notify({
-    bookingId: b.id, email: c.email, phone: c.phone,
-    subject: `Booked: ${s.name}, ${fmt.long(b.startsAt)}`,
-    body: `Hi ${c.name.split(" ")[0]}, you're booked in with 247 Detailing for a ${s.name} on ${fmt.long(b.startsAt)} at ${b.postcode}. Deposit paid: ${gbp(b.depositAmount)}. Balance on the day: ${gbp(b.priceTotal - b.depositAmount)}. Track your detailer: ${link}\n\nSee, move or cancel your bookings any time: ${site.url}/account`,
-  });
-  return { ...b, depositPaid: true, status: "confirmed" };
+  const [u] = await db.update(schema.bookings).set({ depositPaid: true, status: "confirmed" }).where(eq(schema.bookings.id, b.id)).returning();
+  await sendConfirmation(u);
+  return u;
+}
+
+/** No card payments yet: confirm straight away, everything is paid on the day. */
+export async function confirmPayOnDay(code: string) {
+  const db = await getDb();
+  const [b] = await db.select().from(schema.bookings).where(eq(schema.bookings.code, code));
+  if (!b || b.status !== "pending_payment") return b;
+  const [u] = await db.update(schema.bookings).set({ status: "confirmed", depositAmount: 0 }).where(eq(schema.bookings.id, b.id)).returning();
+  await sendConfirmation(u);
+  return u;
 }

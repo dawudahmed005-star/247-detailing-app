@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { upsertCustomer, upsertVehicle } from "@/lib/bookings";
-import { PLANS, SIZES } from "@/lib/pricing";
+import { PLANS, SIZES, vehicleType } from "@/lib/pricing";
 import { isCovered, normalisePostcode } from "@/lib/geo";
 import { stripe, stripeEnabled } from "@/lib/stripe";
 import { site } from "@/lib/site";
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!plan) return NextResponse.json({ error: "Choose a plan." }, { status: 400 });
   if (!b.name?.trim() || !/^\S+@\S+\.\S+$/.test(b.email || "") || String(b.phone || "").replace(/\D/g, "").length < 10) return NextResponse.json({ error: "Check your name, email and phone number." }, { status: 400 });
   if (!pc || !isCovered(pc)) return NextResponse.json({ error: "Enter a postcode in our area." }, { status: 400 });
-  if (!SIZES.some((s) => s.id === b.size) || !b.make?.trim() || !b.model?.trim()) return NextResponse.json({ error: "Tell us about your car." }, { status: 400 });
+  if (!!!vehicleType(b.size) || !b.make?.trim() || !b.model?.trim()) return NextResponse.json({ error: "Tell us about your car." }, { status: 400 });
   const db = await getDb();
   const customerId = await upsertCustomer(b.name.trim(), b.email.trim(), b.phone.trim());
   const veh = await upsertVehicle(customerId, { make: b.make, model: b.model, size: b.size });

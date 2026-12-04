@@ -9,7 +9,7 @@ import { checkLoginCode, requestLoginCode } from "@/lib/customerAuth";
 import { cancelByCustomer, moveByCustomer } from "@/lib/account";
 import { getDb, schema } from "@/lib/db";
 import { upsertVehicle } from "@/lib/bookings";
-import { SIZES } from "@/lib/pricing";
+import { SIZES, vehicleType } from "@/lib/pricing";
 import { stripe, stripeEnabled } from "@/lib/stripe";
 import { site } from "@/lib/site";
 
@@ -57,7 +57,7 @@ export async function addMyCar(form: FormData) {
   const id = await requireCustomer();
   const make = String(form.get("make") || "").trim(), model = String(form.get("model") || "").trim();
   const size = String(form.get("size") || "");
-  if (!make || !model || !SIZES.some((s) => s.id === size)) return;
+  if (!make || !model || !!!vehicleType(size)) return;
   await upsertVehicle(id, { make, model, size, reg: String(form.get("reg") || "") });
   revalidatePath("/account");
 }

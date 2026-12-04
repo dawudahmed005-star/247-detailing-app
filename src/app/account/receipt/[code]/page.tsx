@@ -5,7 +5,7 @@ import { requireCustomer } from "@/lib/session";
 import { ownBooking } from "@/lib/account";
 import { getDb, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
-import { SIZES, gbp } from "@/lib/pricing";
+import { SIZES, gbp, vehicleType } from "@/lib/pricing";
 import { fmt } from "@/lib/time";
 import { site } from "@/lib/site";
 import { Logo } from "@/components/Logo";
@@ -22,7 +22,7 @@ export default async function Receipt({ params }: { params: Promise<{ code: stri
   const { b, service, detailer, vehicle } = row;
   const db = await getDb();
   const [c] = await db.select().from(schema.customers).where(eq(schema.customers.id, id));
-  const lines: [string, number][] = [[`${service.name} (${SIZES.find((s) => s.id === vehicle.size)?.short ?? ""})`, b.priceTotal - b.addons.reduce((s, a) => s + a.price, 0)], ...b.addons.map((a) => [a.name, a.price] as [string, number])];
+  const lines: [string, number][] = [[`${service.name} (${vehicleType(vehicle.size)?.label ?? ""})`, b.priceTotal - b.addons.reduce((s, a) => s + a.price, 0)], ...b.addons.map((a) => [a.name, a.price] as [string, number])];
   const paid = b.depositAmount + (b.balancePaid ? b.priceTotal - b.depositAmount : 0);
   return (
     <div className="min-h-screen bg-[#f6f6f4] text-ink py-10 px-4 print:bg-white print:py-0">
@@ -50,7 +50,7 @@ export default async function Receipt({ params }: { params: Promise<{ code: stri
           </tbody>
         </table>
         {b.completionNotes && <div className="text-[15px]"><div className="text-xs font-semibold text-[#6b6e74] mb-1">Notes from your detailer</div>{b.completionNotes}</div>}
-        <footer className="text-xs text-[#6b6e74] border-t border-[#efefeb] pt-4">247 Detailing · Hayes, West London{site.email ? ` · ${site.email}` : ""}{site.phone ? ` · ${site.phone}` : ""}</footer>
+        <footer className="text-xs text-[#6b6e74] border-t border-[#efefeb] pt-4">247 Detailing · Colindale, NW9{site.email ? ` · ${site.email}` : ""}{site.phone ? ` · ${site.phone}` : ""}</footer>
       </article>
     </div>
   );

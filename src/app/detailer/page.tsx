@@ -31,7 +31,7 @@ export default async function DetailerHome() {
     .filter((b) => b.status !== "completed" || londonDateStr(b.startsAt) === today)
     .map((b) => {
       const c = custs.find((x) => x.id === b.customerId)!, v = vehs.find((x) => x.id === b.vehicleId)!;
-      return { id: b.id, code: b.code, status: b.status, when: fmt.time(b.startsAt), day: londonDateStr(b.startsAt) === today ? "Today" : fmt.day(b.startsAt), service: svcs.find((s) => s.id === b.serviceId)?.name ?? "", addons: b.addons.map((a) => a.name).join(", "), car: `${v.make} ${v.model}${v.colour ? `, ${v.colour}` : ""}`, customer: c.name, phone: c.phone, address: b.address, postcode: b.postcode, parking: b.parkingNotes, balance: gbp(b.priceTotal - b.depositAmount), balancePaid: b.balancePaid, notes: b.internalNotes };
+      return { id: b.id, code: b.code, status: b.status, when: fmt.time(b.startsAt), day: londonDateStr(b.startsAt) === today ? "Today" : fmt.day(b.startsAt), service: svcs.find((s) => s.id === b.serviceId)?.name ?? "", addons: b.addons.map((a) => a.name).join(", "), car: `${v.make} ${v.model}${v.colour ? `, ${v.colour}` : ""}`, customer: c.name, phone: c.phone, address: b.address, postcode: b.postcode, parking: b.parkingNotes, balance: gbp(b.priceTotal - b.depositAmount), balancePaid: b.balancePaid, notes: b.internalNotes, eta: b.etaMinutes && b.etaAt ? `${b.etaMinutes} minutes away at ${fmt.time(b.etaAt)}` : null };
     });
   return (
     <div className="max-w-xl mx-auto px-4 py-6 flex flex-col gap-5">

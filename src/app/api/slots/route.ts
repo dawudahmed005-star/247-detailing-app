@@ -19,5 +19,5 @@ export async function GET(req: Request) {
   const duration = svc.durationMins + ads.reduce((s, a) => s + a.durationMins, 0);
   const exclude = u.searchParams.get("exclude");
   const [ex] = exclude ? await db.select({ id: schema.bookings.id }).from(schema.bookings).where(eq(schema.bookings.code, exclude)) : [];
-  return NextResponse.json({ slots: await slotsForDay(date, duration, detailerId, ex?.id), duration });
+  return NextResponse.json({ slots: await slotsForDay(date, duration, svc.nightOk, detailerId, ex?.id), duration });
 }

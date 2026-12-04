@@ -6,9 +6,10 @@ import { currentCustomerId } from "@/lib/session";
 import { ownBooking } from "@/lib/account";
 import { getDb, schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
+import { stripeEnabled } from "@/lib/stripe";
 import type { Prefill } from "@/components/booking/BookingFlow";
 
-export const metadata: Metadata = { title: "Book a detail", description: "Book mobile car detailing in London any hour. See your price, choose your detailer and pay a small deposit." };
+export const metadata: Metadata = { title: "Book a detail", description: "Book mobile car valeting and detailing in London. Pick your car type, see your price, add extras and choose a time." };
 export const dynamic = "force-dynamic";
 
 export default async function BookPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -36,8 +37,9 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         <h1 className="display text-[clamp(34px,5vw,64px)] leading-[1]">Your car, your time.</h1>
         {prefill?.again && <p className="text-chrome">Same car, package and address as last time. Just pick a time.</p>}
         {sp.cancelled && <p className="text-ignition">Payment was cancelled, so nothing was booked. Your details are below if you want to try again.</p>}
+        <p className="text-chrome max-w-2xl">Standard hours 7am to 7pm. Out-of-hours call-outs from 7pm to 7am are available at double rate.</p>
       </div>
-      <BookingFlow catalog={catalog} initialService={sp.service} initialSize={sp.size} today={londonDateStr()} prefill={prefill} />
+      <BookingFlow catalog={catalog} initialService={sp.service} initialSize={sp.size} today={londonDateStr()} prefill={prefill} payOnline={stripeEnabled()} />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import "server-only";
 import { and, eq, gt, lt, ne, or, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
-import { inChargingHours, londonTime } from "./time";
+import { londonTime } from "./time";
+import { allowedOutOfHours, fitsStandardHours, inChargingHours, isOutOfHours } from "./pricing";
 
 export const TRAVEL_BUFFER_MIN = 30;
 export const MIN_LEAD_HOURS = 2;
@@ -28,9 +29,10 @@ export async function freeDetailers(start: Date, end: Date, excludeBookingId?: n
   return ds.filter((d) => !busy.has(d.id));
 }
 
-export type Slot = { start: string; label: string; offPeak: boolean; detailerIds: number[] };
+/** outOfHours: starts 7pm–7am (double rate). offPeak: finishes outside Congestion Charge hours. */
+export type Slot = { start: string; label: string; offPeak: boolean; outOfHours: boolean; detailerIds: number[] };
 
-export async function slotsForDay(dateStr: string, durationMins: number, detailerId?: number | null, excludeBookingId?: number): Promise<Slot[]> {
+export async function slotsForDay(dateStr: string, durationMins: number, nightOk: boolean, detailerId?: number | null, excludeBookingId?: number): Promise<Slot[]> {
   const db = await getDb();
   const ds = await db.select().from(schema.detailers).where(eq(schema.detailers.active, true));
   const dayStart = londonTime(dateStr, 0);
@@ -45,10 +47,12 @@ export async function slotsForDay(dateStr: string, durationMins: number, detaile
     const start = londonTime(dateStr, h);
     if (start.getTime() < earliest) continue;
     const end = new Date(start.getTime() + durationMins * 60000);
+    const ooh = isOutOfHours(start);
+    if (!allowedOutOfHours({ nightOk }, durationMins) && !fitsStandardHours(start, durationMins)) continue;
     const from = start.getTime() - TRAVEL_BUFFER_MIN * 60000, to = end.getTime() + TRAVEL_BUFFER_MIN * 60000;
     const free = ds.filter((d) => (!detailerId || d.id === detailerId) && !rows.some((r) => r.id !== excludeBookingId && r.detailerId === d.id && r.startsAt.getTime() < to && r.endsAt.getTime() > from));
     if (free.length) {
-      slots.push({ start: start.toISOString(), label: new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" }).format(start), offPeak: !inChargingHours(start, end), detailerIds: free.map((d) => d.id) });
+      slots.push({ start: start.toISOString(), label: new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" }).format(start), offPeak: !inChargingHours(start, end), outOfHours: ooh, detailerIds: free.map((d) => d.id) });
     }
   }
   return slots;

@@ -43,6 +43,13 @@ export const services = pgTable("services", {
   priceStandard: integer("price_standard").notNull(),
   priceSuv: integer("price_suv").notNull(),
   priceSupercar: integer("price_supercar").notNull(),
+  priceSmall: integer("price_small"),
+  priceMedium: integer("price_medium"),
+  priceLarge: integer("price_large"),
+  priceXl: integer("price_xl"),
+  category: text("category").default("valet").notNull(),
+  details: text("details"),
+  nightOk: boolean("night_ok").default(true).notNull(),
   depositType: text("deposit_type").notNull(),
   depositValue: integer("deposit_value").notNull(),
   featured: boolean("featured").default(false).notNull(),
@@ -61,6 +68,7 @@ export const addons = pgTable("addons", {
 });
 
 export type BookedAddon = { id: number; name: string; price: number };
+export type BreakdownLine = { label: string; amount: number; kind: string };
 
 export const bookings = pgTable("bookings", {
   id: serial("id").primaryKey(),
@@ -90,6 +98,10 @@ export const bookings = pgTable("bookings", {
   arrivedAt: timestamp("arrived_at", { withTimezone: true }),
   startedAt: timestamp("started_at", { withTimezone: true }),
   completedAt: timestamp("completed_at", { withTimezone: true }),
+  vehicleType: text("vehicle_type"),
+  breakdown: jsonb("breakdown").$type<BreakdownLine[]>().default([]).notNull(),
+  etaMinutes: integer("eta_minutes"),
+  etaAt: timestamp("eta_at", { withTimezone: true }),
 });
 
 export const locationPings = pgTable("location_pings", {

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const LINKS: [string, string][] = [
-  ["/services", "All services"], ["/compare", "Prices"], ["/#memberships", "Memberships"], ["/areas", "Areas"],
+  ["/book", "Book now"], ["/services", "All services"], ["/compare", "Prices"], ["/#memberships", "Memberships"], ["/areas", "Areas"],
   ["/blog", "Guides"], ["/about", "About"], ["/contact", "Contact"], ["/quote", "Photo quote"], ["/account", "My bookings"],
 ];
 
@@ -16,6 +16,13 @@ export function MobileMenu() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => setOpen(false), [pathname]);
+  // Also close on back/forward and on same-page jumps (#memberships), which don't change the path.
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener("hashchange", close);
+    window.addEventListener("popstate", close);
+    return () => { window.removeEventListener("hashchange", close); window.removeEventListener("popstate", close); };
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -33,7 +40,7 @@ export function MobileMenu() {
         </svg>
       </button>
       {open && (
-        <nav id="mobile-menu" aria-label="Menu" className="absolute left-0 right-0 top-full bg-ink border-b border-graphite shadow-2xl px-[clamp(20px,4vw,48px)] py-4 flex flex-col text-[17px]">
+        <nav id="mobile-menu" aria-label="Menu" onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }} className="absolute left-0 right-0 top-full bg-ink border-b border-graphite shadow-2xl px-[clamp(20px,4vw,48px)] py-4 flex flex-col text-[17px]">
           {LINKS.map(([h, l]) => (
             <Link key={h} href={h} onClick={() => setOpen(false)} className="py-2.5 font-medium hover:text-ignition">{l}</Link>
           ))}

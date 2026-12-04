@@ -23,7 +23,7 @@ export default async function NewJob({ searchParams }: { searchParams: Promise<{
         <label className="field sm:col-span-2">Address<input name="address" className="input" /></label>
         <label className="field">Make<input name="make" className="input" /></label>
         <label className="field">Model<input name="model" className="input" /></label>
-        <label className="field">Car size<select name="size" className="input">{SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+        <label className="field">Car type<select name="size" className="input">{SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         <label className="field">Service<select name="serviceId" className="input">{svcs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <label className="field">Date<input type="date" name="date" defaultValue={londonDateStr()} required className="input" /></label>
         <label className="field">Start time<input type="time" name="time" defaultValue="09:00" required className="input" /></label>

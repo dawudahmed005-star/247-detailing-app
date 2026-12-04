@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cancelMyBooking, moveMyBooking } from "@/app/(site)/account/actions";
 
-type Slot = { start: string; label: string; offPeak: boolean; detailerIds: number[] };
+type Slot = { start: string; label: string; offPeak: boolean; outOfHours?: boolean; detailerIds: number[] };
 
 function addDays(d: string, n: number) {
   const [y, m, day] = d.split("-").map(Number);
@@ -11,7 +11,7 @@ function addDays(d: string, n: number) {
 }
 const dayLabel = (d: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short" }).format(new Date(d + "T12:00:00Z"));
 
-export function ManageBooking(p: { code: string; canMove: boolean; free: boolean; deposit: string; serviceId: number; addonIds: number[]; detailerId: number | null; detailers: { id: number; name: string }[]; today: string }) {
+export function ManageBooking(p: { code: string; canMove: boolean; free: boolean; deposit: string; serviceId: number; addonIds: number[]; detailerId: number | null; detailers: { id: number; name: string }[]; today: string; outOfHours: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<"" | "move" | "cancel">("");
   const [date, setDate] = useState(p.today);
@@ -27,7 +27,7 @@ export function ManageBooking(p: { code: string; canMove: boolean; free: boolean
     let live = true;
     setSlots(null); setSlot(null);
     const q = new URLSearchParams({ date, serviceId: String(p.serviceId), addons: p.addonIds.join(","), exclude: p.code, ...(det ? { detailerId: String(det) } : {}) });
-    fetch(`/api/slots?${q}`).then((r) => r.json()).then((j) => live && setSlots(j.slots || [])).catch(() => live && setSlots([]));
+    fetch(`/api/slots?${q}`).then((r) => r.json()).then((j) => live && setSlots(((j.slots || []) as Slot[]).filter((s) => !!s.outOfHours === p.outOfHours))).catch(() => live && setSlots([]));
     return () => { live = false; };
   }, [mode, date, det, p.serviceId, p.addonIds, p.code]);
 
@@ -70,6 +70,7 @@ export function ManageBooking(p: { code: string; canMove: boolean; free: boolean
               </button>
             ))}
           </div>
+          <p className="text-sm text-muted">{p.outOfHours ? "Showing out-of-hours times (7pm–7am), as booked." : "Showing standard-hours times (7am–7pm)."} To switch between the two, message us, as the price changes.</p>
           {slots === null ? <p className="text-muted">Finding free times…</p> : slots.length === 0 ? <p className="text-muted">No free times that day. Try another.</p> : (
             <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(92px,1fr))]">
               {slots.map((s) => (

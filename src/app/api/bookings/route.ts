@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { BookingError, confirmBooking, createBooking } from "@/lib/bookings";
+import { BookingError, confirmPayOnDay, createBooking } from "@/lib/bookings";
 import { stripe, stripeEnabled } from "@/lib/stripe";
 import { getDb, schema } from "@/lib/db";
 import { site } from "@/lib/site";
@@ -11,8 +11,8 @@ export async function POST(req: Request) {
     const input = await req.json();
     const { booking, service } = await createBooking(input);
     if (!stripeEnabled()) {
-      await confirmBooking(booking.code);
-      return NextResponse.json({ url: `/book/confirmed?code=${booking.code}&demo=1` });
+      await confirmPayOnDay(booking.code);
+      return NextResponse.json({ url: `/book/confirmed?code=${booking.code}` });
     }
     const session = await stripe().checkout.sessions.create({
       mode: "payment",

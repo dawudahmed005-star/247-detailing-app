@@ -1,3 +1,4 @@
+import { BASE, FREE_MILES, MAX_MILES, travelFee } from "./pricing";
 // UK postcode helpers. Lookups use postcodes.io (free, no key).
 const PC_RE = /^([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})$/;
 
@@ -35,6 +36,26 @@ export async function lookupPostcode(pc: string): Promise<{ lat: number; lng: nu
   } catch {
     return null;
   }
+}
+
+/** Straight-line miles from our base in Colindale, NW9. */
+export function milesFromBase(p: { lat: number; lng: number }) {
+  return haversineKm(BASE, p) / 1.609344;
+}
+
+export type Coverage = { postcode: string; lat: number | null; lng: number | null; district: string | null; miles: number | null; zone: "free" | "extra" | "quote"; travel: number; congestion: boolean };
+
+/** Where a postcode sits: inside our free zone, outside it with a mileage charge, or too far to book online. */
+export async function coverage(pc: string): Promise<Coverage> {
+  const geo = await lookupPostcode(pc);
+  const congestion = maybeInCongestionZone(pc);
+  if (!geo) {
+    // Lookup failed: fall back to postcode areas, no travel charge.
+    return { postcode: pc, lat: null, lng: null, district: null, miles: null, zone: isCovered(pc) ? "free" : "quote", travel: 0, congestion };
+  }
+  const miles = Math.round(milesFromBase(geo) * 10) / 10;
+  const zone = miles <= FREE_MILES ? "free" : miles <= MAX_MILES ? "extra" : "quote";
+  return { postcode: pc, lat: geo.lat, lng: geo.lng, district: geo.district ?? null, miles, zone, travel: travelFee(miles), congestion };
 }
 
 export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
+import { HideOn } from "./HideOn";
 import { Arrow, Chat, Phone, User } from "./icons";
 import { site, whatsappLink } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
@@ -11,7 +12,7 @@ const POPULAR = ["24-hour-car-detailing", "mobile-car-valeting", "full-valet", "
 export function PromoBar() {
   return (
     <div className="bg-ignition text-ink text-center px-5 py-2.5 text-sm font-semibold">
-      Open 24/7: early mornings, evenings and nights cost the same. <Link href="/book" className="underline underline-offset-2">Book a slot</Link>
+      Standard hours 7am–7pm · Out-of-hours call-outs 24/7 at double rate. <Link href="/book" className="underline underline-offset-2">Book now</Link>
     </div>
   );
 }
@@ -49,10 +50,12 @@ export function SiteHeader() {
 
 export function StickyBookBar() {
   return (
+    <HideOn paths={["/book"]}>
     <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-ink/95 backdrop-blur border-t border-line p-3 flex gap-2.5" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
       <a href={whatsappLink("Hi 247 Detailing, I'd like to book a detail")} className="btn btn-outline flex-1 !px-3 whitespace-nowrap"><Chat /> {site.whatsapp ? "WhatsApp" : "Message us"}</a>
       <Link href="/book" className="btn btn-primary flex-[2]">Book now <Arrow /></Link>
     </div>
+    </HideOn>
   );
 }
 
@@ -99,7 +102,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="wrap flex flex-wrap justify-between gap-3 pb-8 text-[13px] text-dim">
-        <span>© {new Date().getFullYear()} 247 Detailing. Hayes, West London.</span>
+        <span>© {new Date().getFullYear()} 247 Detailing. Colindale, NW9, North West London.</span>
         <span className="flex gap-5"><Link href="/privacy" className="hover:text-bone">Privacy</Link><Link href="/terms" className="hover:text-bone">Booking terms</Link><Link href="/detailer" className="hover:text-bone">Detailer login</Link></span>
       </div>
     </footer>

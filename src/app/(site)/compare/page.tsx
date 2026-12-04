@@ -1,66 +1,98 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog";
-import { gbp, durationLabel } from "@/lib/pricing";
+import { allowedOutOfHours, durationLabel, price, priceFor, CONGESTION_CHARGE, FREE_MILES, PER_MILE } from "@/lib/pricing";
+import { ReadMore } from "@/components/PackageDetails";
 import { Arrow } from "@/components/icons";
 import { FinalCta } from "@/components/home/Sections";
 
 export const metadata: Metadata = {
-  title: "Compare detailing packages and prices",
-  description: "Maintenance, Full Detail, Enhancement, Paint Correction and Ceramic Coating side by side: what’s included, how long it takes and prices by car size.",
+  title: "Prices: mobile valeting and detailing packages",
+  description: "Exterior, interior, mini, full and deep clean valets, plus enhancement, paint correction and ceramic coating, priced by car type. Extras, hours and travel explained.",
   alternates: { canonical: "/compare" },
 };
 export const dynamic = "force-dynamic";
 
-const BEST_FOR: Record<string, string> = {
-  maintenance: "Cars already in good shape",
-  "full-detail": "A deep clean a few times a year",
-  enhancement: "Dull paint and light swirls",
-  "paint-correction": "Obvious swirls and light scratches",
-  "ceramic-coating": "New cars and long-term protection",
-};
+const COLS: [string, string, string][] = [
+  ["city", "City car", "Fiat 500, Polo, Yaris"],
+  ["hatchback", "Hatchback, saloon, coupé, small SUV", "Golf, 3 Series, 911, Qashqai"],
+  ["suv", "Estate, SUV, large saloon", "Macan, X3, 5 Series, Touring"],
+  ["4x4", "Large SUV, 4x4, MPV, van", "Range Rover, X5, Q7, Transporter"],
+];
 
 export default async function Compare() {
   const { services, addons } = await getCatalog();
+  const groups: [string, typeof services][] = [["Valeting", services.filter((s) => s.category !== "detail")], ["Detailing and protection", services.filter((s) => s.category === "detail")]];
   return (
     <>
       <section className="wrap py-[clamp(40px,7vw,96px)] flex flex-col gap-4">
-        <div className="label">Compare packages</div>
-        <h1 className="display text-[clamp(38px,6vw,76px)] leading-[0.98]">Which detail<br /><span className="text-ignition">does your car need?</span></h1>
-        <p className="text-lg text-chrome max-w-2xl">Every package side by side. All prices are the same at any hour, day or night. Not sure? <Link href="/blog/how-to-choose-a-detailing-package" className="text-ignition">Read our quick guide</Link> or <Link href="/quote" className="text-ignition">send us photos</Link>.</p>
+        <div className="label">Prices</div>
+        <h1 className="display text-[clamp(38px,6vw,76px)] leading-[0.98]">Clear prices,<br /><span className="text-ignition">by car type.</span></h1>
+        <p className="text-lg text-chrome max-w-2xl">Find your car type across the top. Nothing to pay up front: you pay on the day. Not sure which package? <Link href="/blog/how-to-choose-a-detailing-package" className="text-ignition">Read our quick guide</Link> or <Link href="/quote" className="text-ignition">send us photos</Link>.</p>
       </section>
-      <section className="wrap pb-[clamp(56px,7vw,96px)]">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-          {services.map((s) => (
-            <div key={s.id} className={`card p-6 flex flex-col gap-4 ${s.featured ? "!border-ignition" : ""}`}>
-              <div className="flex flex-col gap-1">
-                {s.featured && <span className="label">Most booked</span>}
-                <b className="text-xl">{s.name}</b>
-                <span className="text-sm text-muted">{s.summary}</span>
+
+      {groups.map(([title, list]) => list.length > 0 && (
+        <section key={title} className="wrap pb-[clamp(40px,6vw,72px)] flex flex-col gap-4">
+          <h2 className="display text-[clamp(26px,3.4vw,40px)]">{title}</h2>
+          <div className="hidden md:block card overflow-hidden">
+            <table className="w-full text-left">
+              <thead><tr className="border-b border-line">
+                <th className="p-4 font-medium text-muted text-sm w-[34%]">Package</th>
+                {COLS.map(([id, l, ex]) => <th key={id} className="p-4 align-bottom"><div className="text-sm font-semibold">{l}</div><div className="text-xs text-muted font-normal">{ex}</div></th>)}
+              </tr></thead>
+              <tbody>
+                {list.map((s) => (
+                  <tr key={s.id} className="border-b border-line last:border-0 align-top">
+                    <td className="p-4">
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-2 flex-wrap"><b className="text-lg">{s.name}</b>{s.featured && <span className="font-mono text-[10px] tracking-widest bg-ignition text-ink px-1.5 py-0.5 rounded-sm">MOST BOOKED</span>}</div>
+                        <span className="text-sm text-muted">{s.summary}</span>
+                        <span className="font-mono text-[11px] text-muted uppercase tracking-wider">{durationLabel(s.durationMins)}{!allowedOutOfHours(s, s.durationMins) && " · Daytime only"}</span>
+                        <ReadMore details={s.details} />
+                      </div>
+                    </td>
+                    {COLS.map(([id]) => <td key={id} className="p-4"><span className="display text-2xl text-ignition">{price(priceFor(s, id))}</span>{s.category === "detail" && <span className="block text-[11px] text-muted">from</span>}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="md:hidden flex flex-col gap-3">
+            {list.map((s) => (
+              <div key={s.id} className={`card p-5 flex flex-col gap-3 ${s.featured ? "!border-ignition" : ""}`}>
+                <div className="flex flex-col gap-1">
+                  <b className="text-lg">{s.name}</b>
+                  <span className="text-sm text-muted">{s.summary}</span>
+                  <span className="font-mono text-[11px] text-muted uppercase tracking-wider">{durationLabel(s.durationMins)}{!allowedOutOfHours(s, s.durationMins) && " · Daytime only"}</span>
+                </div>
+                <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-sm border-t border-line pt-3">
+                  {COLS.map(([id, l]) => <div key={id} className="contents"><dt className="text-chrome">{l}</dt><dd className="font-mono text-right">{s.category === "detail" ? "from " : ""}{price(priceFor(s, id))}</dd></div>)}
+                </dl>
+                <ReadMore details={s.details} />
+                <Link href={`/book?service=${s.slug}`} className="btn btn-outline !min-h-[46px]">Book {s.name} <Arrow /></Link>
               </div>
-              <div className="text-sm"><span className="text-muted">Best for</span><br /><b>{BEST_FOR[s.slug] ?? s.summary}</b></div>
-              <ul className="flex flex-col gap-1.5 text-[15px] text-chrome">{s.includes.split("\n").map((i) => <li key={i} className="flex gap-2"><span className="text-ignition">✓</span>{i}</li>)}</ul>
-              <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-[15px] border-t border-line pt-3 mt-auto">
-                <dt className="text-muted">Coupé / saloon</dt><dd className="font-semibold">{gbp(s.priceStandard)}</dd>
-                <dt className="text-muted">SUV / estate</dt><dd className="font-semibold">{gbp(s.priceSuv)}</dd>
-                <dt className="text-muted">Supercar</dt><dd className="font-semibold">{gbp(s.priceSupercar)}</dd>
-                <dt className="text-muted">Time on site</dt><dd className="font-semibold">{durationLabel(s.durationMins)}</dd>
-              </dl>
-              <Link href={`/book?service=${s.slug}`} className="btn btn-primary !min-h-[46px] !px-4" aria-label={`Book ${s.name}`}>Book now <Arrow /></Link>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      ))}
+
       {addons.length > 0 && (
-        <section className="wrap pb-[clamp(56px,7vw,96px)] flex flex-col gap-5">
-          <h2 className="display text-[clamp(26px,3.4vw,40px)]">Add-ons</h2>
+        <section className="wrap pb-[clamp(40px,6vw,72px)] flex flex-col gap-5">
+          <h2 className="display text-[clamp(26px,3.4vw,40px)]">Extras</h2>
+          <p className="text-chrome -mt-2">Add any of these when you book. They pop up after you choose your package.</p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {addons.map((a) => (
-              <div key={a.id} className="card p-5 flex justify-between gap-4"><div className="flex flex-col gap-1"><b>{a.name}</b>{a.description && <span className="text-sm text-muted">{a.description}</span>}</div><b className="text-ignition whitespace-nowrap">+{gbp(a.price)}</b></div>
+              <div key={a.id} className="card p-5 flex justify-between gap-4"><div className="flex flex-col gap-1"><b>{a.name}</b>{a.description && <span className="text-sm text-muted">{a.description}</span>}</div><b className="text-ignition whitespace-nowrap font-mono">+{price(a.price)}</b></div>
             ))}
           </div>
         </section>
       )}
+
+      <section className="wrap pb-[clamp(56px,7vw,96px)] grid gap-4 md:grid-cols-3">
+        <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Hours</b><p className="text-sm text-chrome">Standard hours 7am to 7pm, every day. Out-of-hours call-outs from 7pm to 7am are charged at double rate. Ceramic coating, paint correction and jobs over four hours are daytime only.</p></div>
+        <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Travel</b><p className="text-sm text-chrome">Based in Colindale, NW9. No travel charge within {FREE_MILES} miles. Beyond that, {price(PER_MILE)} per mile. <Link href="/areas#zone" className="text-ignition">Check your postcode</Link></p></div>
+        <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Congestion Charge</b><p className="text-sm text-chrome">In central London, the Congestion Charge ({price(CONGESTION_CHARGE)}) is added for jobs during charging hours: 7am to 6pm on weekdays, 12pm to 6pm at weekends.</p></div>
+      </section>
       <FinalCta />
     </>
   );

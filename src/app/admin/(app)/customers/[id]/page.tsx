@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { jobRows } from "@/lib/adminData";
 import { saveCustomerNotes } from "../../../actions";
-import { gbp, PLANS, SIZES } from "@/lib/pricing";
+import { gbp, PLANS, SIZES, vehicleType } from "@/lib/pricing";
 import { PageHead } from "@/components/admin/ui";
 import { JobTable } from "@/components/admin/JobTable";
 
@@ -29,7 +29,7 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
         <div className="card p-6 text-sm flex flex-col gap-2"><div className="font-semibold text-base">Contact</div><a href={`tel:${c.phone}`}>{c.phone}</a><a href={`mailto:${c.email}`}>{c.email}</a>
           {c.phone && <a className="underline" href={`https://wa.me/${c.phone.replace(/\D/g, "").replace(/^0/, "44")}`} target="_blank">WhatsApp ↗</a>}</div>
         <div className="card p-6 text-sm flex flex-col gap-2"><div className="font-semibold text-base">Cars</div>
-          {vehicles.map((v) => <div key={v.id}>{v.make} {v.model}{v.colour && `, ${v.colour}`}{v.reg && ` · ${v.reg}`} <span className="text-[#6B6D72]">({SIZES.find((s) => s.id === v.size)?.short})</span></div>)}
+          {vehicles.map((v) => <div key={v.id}>{v.make} {v.model}{v.colour && `, ${v.colour}`}{v.reg && ` · ${v.reg}`} <span className="text-[#6B6D72]">({vehicleType(v.size)?.label})</span></div>)}
           {members.length > 0 && <><div className="font-semibold text-base mt-3">Membership</div>{members.map((m) => <div key={m.id}>{PLANS.find((p) => p.id === m.plan)?.name} · {gbp(m.priceMonthly)}/mo · {m.status}</div>)}</>}
         </div>
         <form action={saveCustomerNotes} className="card p-6 flex flex-col gap-3"><input type="hidden" name="id" value={c.id} /><label className="field">Notes (paint condition, preferences, access)<textarea name="notes" rows={5} defaultValue={c.notes ?? ""} className="input" /></label><button className="btn btn-outline self-start !min-h-[42px]">Save notes</button></form>

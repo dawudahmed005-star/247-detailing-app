@@ -3,7 +3,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { freeDetailers } from "./availability";
 import { notify } from "./notify";
-import { gbp } from "./pricing";
+import { gbp, isOutOfHours } from "./pricing";
 import { fmt } from "./time";
 import { site } from "./site";
 import { stripe, stripeEnabled } from "./stripe";
@@ -98,6 +98,7 @@ export async function moveByCustomer(customerId: number, code: string, startIso:
   if (!changeRule(b).canMove) return { ok: false as const, error: "Bookings can only be moved online more than 24 hours before. Please call or message us." };
   const start = new Date(startIso);
   if (isNaN(start.getTime()) || start.getTime() < Date.now() + 2 * 3600e3) return { ok: false as const, error: "Pick a time at least two hours from now." };
+  if (isOutOfHours(start) !== isOutOfHours(b.startsAt)) return { ok: false as const, error: "Moving between standard hours (7am–7pm) and out-of-hours changes the price. Please message us to do this." };
   const end = new Date(start.getTime() + (b.endsAt.getTime() - b.startsAt.getTime()));
   const free = await freeDetailers(start, end, b.id);
   const det = wantDetailer ? free.find((d) => d.id === wantDetailer) : free.find((d) => d.id === b.detailerId) ?? free[0];
@@ -108,7 +109,7 @@ export async function moveByCustomer(customerId: number, code: string, startIso:
   await notify({
     bookingId: b.id, email: c.email, phone: c.phone,
     subject: `Moved: ${service.name}, now ${fmt.long(start)}`,
-    body: `Hi ${c.name.split(" ")[0]}, your ${service.name} (${b.code}) is now on ${fmt.long(start)} with ${det.name}. Track your detailer on the day: ${site.url}/track/${b.code}`,
+    body: `Hi ${c.name.split(" ")[0]}, your ${service.name} (${b.code}) is now on ${fmt.long(start)} with ${det.name}. Your booking: ${site.url}/track/${b.code}`,
   });
   return { ok: true as const };
 }

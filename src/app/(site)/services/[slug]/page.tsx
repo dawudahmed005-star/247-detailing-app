@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { seoService } from "@/lib/seoServices";
 import { AREAS } from "@/lib/areas";
 import { getCatalog } from "@/lib/catalog";
-import { gbp, priceFor, durationLabel } from "@/lib/pricing";
+import { Fragment } from "react";
+import { price, fromPrice, durationLabel, priceFor } from "@/lib/pricing";
+import { ReadMore } from "@/components/PackageDetails";
 import { site } from "@/lib/site";
 import { Arrow } from "@/components/icons";
 import { FinalCta, Hero, HowItWorks, TrackingSection } from "@/components/home/Sections";
@@ -27,7 +29,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const pkg = s.service ? services.find((x) => x.slug === s.service) : undefined;
   const addon = s.addon ? addons.find((a) => a.name === s.addon) : undefined;
   const bookHref = s.quoteOnly ? "/quote" : pkg ? `/book?service=${pkg.slug}` : "/book";
-  const from = addon ? addon.price : pkg ? priceFor(pkg, "standard") : null;
+  const from = addon ? addon.price : pkg ? fromPrice(pkg) : null;
   const related = s.related.map(seoService).filter(Boolean) as NonNullable<ReturnType<typeof seoService>>[];
 
   const ld = [
@@ -68,12 +70,20 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               <p className="text-chrome">{s.quoteNote ?? "Priced to your fleet and schedule. Send us the details for a quote."}</p>
             ) : (
               <>
-                <div><span className="text-muted text-sm">{addon ? "Add-on from" : "From"}</span><div className="display text-5xl leading-none mt-1">{from !== null ? gbp(from) : "—"}</div></div>
-                {addon && pkg && <p className="text-sm text-muted">Added to any package, for example a {pkg.name} from {gbp(priceFor(pkg, "standard"))}.</p>}
-                {!addon && pkg && <p className="text-sm text-muted">{pkg.name} · {durationLabel(pkg.durationMins)} · coupé or saloon. SUV and supercar prices shown when you book.</p>}
+                <div><span className="text-muted text-sm">{addon ? "Extra, added to any package" : "From"}</span><div className="display text-5xl leading-none mt-1">{from !== null ? price(from) : "—"}</div></div>
+                {addon && pkg && <p className="text-sm text-muted">For example with a {pkg.name}, from {price(fromPrice(pkg))}.</p>}
+                {!addon && pkg && (
+                  <>
+                    <p className="text-sm text-muted">{pkg.name} · {durationLabel(pkg.durationMins)}. Price by car type:</p>
+                    <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+                      {[["City car", "city"], ["Hatchback, saloon, coupé", "hatchback"], ["Estate, SUV, large saloon", "suv"], ["4x4, MPV, van", "4x4"]].map(([l, id]) => <Fragment key={id}><dt className="text-chrome">{l}</dt><dd className="font-mono text-right">{price(priceFor(pkg, id))}</dd></Fragment>)}
+                    </dl>
+                    <ReadMore details={pkg.details} label="Everything included" />
+                  </>
+                )}
               </>
             )}
-            <ul className="text-sm text-chrome flex flex-col gap-1.5"><li>Open 24/7, same price any hour</li><li>We bring water and power</li><li>Small deposit, balance when you’re happy</li></ul>
+            <ul className="text-sm text-chrome flex flex-col gap-1.5"><li>Standard hours 7am to 7pm, out-of-hours call-outs at double rate</li><li>Spotless purified water and top products</li><li>Nothing up front: pay on the day</li></ul>
             <Link href={bookHref} className="btn btn-primary">{s.quoteOnly ? "Get a quote" : "Book online"} <Arrow /></Link>
           </aside>
         </div>

@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { PLANS, gbp } from "@/lib/pricing";
+import { PLANS, price } from "@/lib/pricing";
 import { AREAS } from "@/lib/areas";
 import { site, whatsappLink } from "@/lib/site";
 import { Logo } from "../Logo";
 import { Arrow, Check } from "../icons";
 import { Packages } from "./Packages";
 
-const MAKES = ["Porsche", "Ferrari", "Lamborghini", "McLaren", "Aston Martin", "Bentley", "Rolls-Royce", "Range Rover", "Mercedes-AMG", "BMW M", "Audi RS", "Tesla"];
+const MAKES = ["Hatchbacks", "Saloons", "Estates", "SUVs", "4×4s", "MPVs", "Vans", "Coupés", "3M", "Meguiar’s", "Koch-Chemie", "Bilt Hamber", "Autoglym", "Spotless water"];
 
 export function Hero({ kicker, title, accent, intro, bookHref = "/book", bookLabel = "Book a detail", secondaryHref = "/#services", secondaryLabel = "See prices" }: { kicker: string; title: string; accent: string; intro: string; bookHref?: string; bookLabel?: string; secondaryHref?: string; secondaryLabel?: string }) {
   return (
@@ -47,10 +47,10 @@ export function MakesStrip() {
 
 export function Points() {
   const pts = [
-    ["Book any hour", "Online 24/7, including nights, weekends and bank holidays."],
-    ["Fully mobile", "We bring our own water and power, and capture our run-off."],
-    ["Choose your detailer", "Book the same person every time if you like."],
-    ["Track them live", "Follow your detailer to your door on a map."],
+    ["Open 24/7", "Standard hours 7am to 7pm. Out-of-hours call-outs any time, at double rate."],
+    ["Fully mobile", "We bring our own water and power, with purified spotless water for a streak-free finish."],
+    ["Priced by car type", "Hatchback, saloon, estate, SUV, 4x4 or van: a clear price for your car."],
+    ["Know when we’ll arrive", "Your detailer messages you with how many minutes away they are."],
   ];
   return (
     <div className="wrap grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -68,8 +68,8 @@ export async function ServicesSection() {
   return (
     <section id="services" className="wrap flex flex-col gap-10 py-[clamp(64px,8vw,120px)] scroll-mt-24">
       <div className="flex flex-wrap justify-between items-end gap-5">
-        <div className="flex flex-col gap-4"><div className="label">Packages</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Every level of care,<br />from weekly wash to ceramic.</h2></div>
-        <p className="max-w-[380px] text-[15px] leading-relaxed text-muted">Choose your car size to see your price. Pay a small deposit to book and the rest when the job is done. Night and early slots cost the same.</p>
+        <div className="flex flex-col gap-4"><div className="label">Packages</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Every level of care,<br />from a quick valet to ceramic.</h2></div>
+        <p className="max-w-[380px] text-[15px] leading-relaxed text-muted">Pick your car type to see your price, and tap “Read more” for everything that’s included. Add extras when you book.</p>
       </div>
       <Packages services={services} addons={addons} />
     </section>
@@ -78,15 +78,15 @@ export async function ServicesSection() {
 
 export function HowItWorks() {
   const steps = [
-    ["01", "Choose your detail", "Pick your car size and package and see the exact price."],
-    ["02", "Pick a time and detailer", "Any hour, any day. Choose a detailer or let us match you."],
-    ["03", "Track them live", "Follow your detailer to your door, with a live arrival time."],
-    ["04", "Drive away gleaming", "Pay the balance when you’re happy with the result."],
+    ["01", "Choose your package", "Pick your car type, see the exact price and add any extras."],
+    ["02", "Pick a time", "Standard hours 7am to 7pm, or an out-of-hours call-out at double rate."],
+    ["03", "We message on the way", "Your detailer tells you how many minutes away they are."],
+    ["04", "Pay when you’re happy", "Nothing up front. Pay on the day once the job is done."],
   ];
   return (
     <section className="bg-panel border-y border-graphite">
       <div className="wrap flex flex-col gap-10 py-[clamp(64px,8vw,110px)]">
-        <div className="flex flex-col gap-4"><div className="label">How it works</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Booked in two minutes.<br />Done while you sleep.</h2></div>
+        <div className="flex flex-col gap-4"><div className="label">How it works</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Booked in two minutes.<br />Done at your door.</h2></div>
         <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([n, t, d], i) => (
             <div key={n} className={`flex flex-col gap-3 pt-5 border-t-2 ${i === 2 ? "border-ignition" : "border-line"}`}>
@@ -102,31 +102,28 @@ export function HowItWorks() {
 }
 
 export function TrackingSection() {
+  const timeline: [string, boolean][] = [["Booked", true], ["On the way: about 15 minutes", true], ["Arrived", false], ["Done", false]];
   return (
     <section id="track" className="wrap flex flex-wrap items-center gap-14 py-[clamp(64px,8vw,120px)] scroll-mt-24">
       <div className="flex-[1_1_320px] flex justify-center">
         <div className="w-[300px] max-w-full p-3.5 bg-graphite rounded-[40px] border border-line-2">
-          <div className="rounded-[28px] overflow-hidden bg-ink">
-            <svg viewBox="0 0 270 300" className="block w-full h-[300px] bg-[#121315]" aria-hidden>
-              <g stroke="#24262B" strokeWidth="10" fill="none"><path d="M-10 70 H290" /><path d="M-10 190 H290" /><path d="M60 -10 V310" /><path d="M190 -10 V310" /><path d="M-10 260 L120 130 L290 120" /></g>
-              <path d="M60 280 V190 H190 V70" stroke="#FF4D17" strokeWidth="4" fill="none" strokeDasharray="2 8" strokeLinecap="round" />
-              <circle cx="60" cy="235" r="16" fill="#FF4D17" opacity=".25" /><circle cx="60" cy="235" r="9" fill="#FF4D17" /><circle cx="190" cy="70" r="8" fill="#F2F1EE" />
-            </svg>
-            <div className="p-4.5 flex flex-col gap-3 p-5">
-              <div className="font-mono text-[11px] tracking-[0.12em] text-ignition">ON THE WAY</div>
-              <div className="display text-[28px]">14 min away</div>
-              <div className="h-1.5 bg-line rounded"><div className="w-[62%] h-1.5 bg-ignition rounded" /></div>
-              <div className="text-[13px] text-muted">Example: your detailer driving to Mount Street, W1K</div>
+          <div className="rounded-[28px] overflow-hidden bg-ink p-5 flex flex-col gap-5 min-h-[420px]">
+            <div className="font-mono text-[11px] tracking-[0.12em] text-muted">MESSAGES</div>
+            <div className="self-start max-w-[85%] bg-panel border border-line rounded-2xl rounded-bl-sm p-3.5 text-[15px] leading-snug">Hi Sam, your detailer is on the way and about <b className="text-ignition">15 minutes</b> away. Follow your booking: 247detailing.co.uk/track</div>
+            <div className="flex flex-col gap-3 mt-auto border-t border-line pt-4">
+              {timeline.map(([t, done]) => (
+                <div key={t} className="flex items-center gap-3 text-sm"><span className={`w-3 h-3 rounded-full border-2 ${done ? "bg-ignition border-ignition" : "border-line-2"}`} /><span className={done ? "text-bone" : "text-muted"}>{t}</span></div>
+              ))}
             </div>
           </div>
         </div>
       </div>
       <div className="flex-[999_1_420px] min-w-0 flex flex-col gap-5">
-        <div className="label">Live tracking</div>
-        <h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Watch your detailer<br />arrive, minute by minute.</h2>
-        <p className="max-w-[520px] text-[17px] leading-relaxed text-chrome">No waiting in for a vague time slot. Every booking comes with a private tracking page: once your detailer sets off you see them on the map with a live arrival time.</p>
+        <div className="label">On the day</div>
+        <h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Know exactly<br />when we’ll arrive.</h2>
+        <p className="max-w-[520px] text-[17px] leading-relaxed text-chrome">No waiting in all day. When your detailer sets off, they message you with how many minutes away they are, and your booking page shows every step.</p>
         <ul className="flex flex-col gap-3">
-          {["Live map from the moment they leave", "Your detailer’s name before they arrive", "Updates when they arrive, start and finish"].map((t) => (
+          {["A message with how many minutes away we are", "Your detailer’s name before they arrive", "Updates when they arrive, start and finish"].map((t) => (
             <li key={t} className="flex gap-2.5 text-base text-chrome"><Check className="text-ignition mt-1 shrink-0" />{t}</li>
           ))}
         </ul>
@@ -171,7 +168,7 @@ export function MembershipsSection() {
             return (
               <article key={p.id} className={`flex flex-col gap-5 p-8 rounded-md border ${f ? "bg-bone text-ink border-bone" : "bg-panel border-line"}`}>
                 <div className="flex justify-between items-baseline gap-3 flex-wrap"><h3 className="display text-[26px]">{p.name}</h3>{f && <div className="font-mono text-[11px] tracking-[0.12em] text-ignition-dark">RECOMMENDED</div>}</div>
-                <div className="flex items-baseline gap-1.5"><span className="display text-5xl">{gbp(p.price)}</span><span className={`text-[15px] ${f ? "text-[#3a3b40]" : "text-muted"}`}>/month</span></div>
+                <div className="flex items-baseline gap-1.5"><span className="display text-5xl">{price(p.price)}</span><span className={`text-[15px] ${f ? "text-[#3a3b40]" : "text-muted"}`}>/month</span></div>
                 <div className="font-semibold">{p.summary}</div>
                 <ul className="flex flex-col gap-2.5 flex-1">
                   {p.perks.map((x) => <li key={x} className={`flex gap-2.5 text-[15px] ${f ? "text-[#3a3b40]" : "text-muted"}`}><Check className={`${f ? "text-ignition-dark" : "text-ignition"} mt-1 shrink-0`} />{x}</li>)}
@@ -189,13 +186,13 @@ export function MembershipsSection() {
 export function AreasSection({ highlight }: { highlight?: string }) {
   return (
     <section id="areas" className="wrap flex flex-col gap-8 py-[clamp(64px,8vw,110px)] scroll-mt-24">
-      <div className="flex flex-col gap-4"><div className="label">Areas we cover</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Central London and<br />everywhere around it.</h2></div>
+      <div className="flex flex-col gap-4"><div className="label">Areas we cover</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">North West London<br />and all around it.</h2></div>
       <div className="flex flex-wrap gap-2.5">
         {AREAS.map((a) => (
           <Link key={a.slug} href={`/areas/${a.slug}`} className={`px-4 py-2.5 rounded-full border text-[15px] whitespace-nowrap hover:border-bone ${highlight === a.slug ? "border-ignition text-ignition" : "border-line-2"}`}>{a.name}</Link>
         ))}
       </div>
-      <p className="text-[15px] text-muted">Based in Hayes, West London. Somewhere else in London or the Home Counties? <Link href="/quote" className="underline">Ask us</Link>, we probably cover it.</p>
+      <p className="text-[15px] text-muted">Based in Colindale, NW9. No travel charge within 30 miles; further out, we still come for a small mileage charge. <Link href="/areas#zone" className="underline">See our zone map</Link>.</p>
     </section>
   );
 }
@@ -203,15 +200,15 @@ export function AreasSection({ highlight }: { highlight?: string }) {
 export function TrustSection() {
   const items = [
     site.insured ? ["Fully insured", "Motor trade cover for your car while it’s in our care, including the work we do on it."] : ["Careful by default", "Paint checked by hand before any machine touches it."],
-    ["No run-off into drains", "Rinseless washing and a water-capture mat, so nothing goes into the street drains."],
-    ["Quiet and discreet", "Battery tools, tidy kit and no fuss at your building or mews."],
-    ["Pay when you’re happy", "A small deposit secures the slot; the balance is due when the job’s done."],
+    ["Spotless water", "Every car is rinsed with purified, deionised water, so it dries with no water spots or limescale marks."],
+    ["Only the best products", "3M, Meguiar’s, Koch-Chemie, Bilt Hamber and Autoglym. Professional products, matched to your paint, leather and trims."],
+    ["Rain or shine", "We work in the rain. If you’d rather move your booking, we’ll reschedule it free of charge."],
   ];
   return (
     <section className="bg-bone text-ink">
       <div className="wrap grid gap-10 py-[clamp(64px,8vw,110px)] lg:grid-cols-[1fr_1.4fr]">
         <div className="flex flex-col gap-4"><div className="label !text-ignition-dark">About 247</div><h2 className="display text-[clamp(32px,4.4vw,56px)] leading-[1.02]">Your car,<br />your clock.</h2>
-          <p className="text-lg leading-relaxed text-[#3a3b40] max-w-md">247 Detailing exists because people who own serious cars don’t have time to wait around for a car wash. We work to your schedule: before work, after dinner, overnight while it’s parked.</p></div>
+          <p className="text-lg leading-relaxed text-[#3a3b40] max-w-md">247 Detailing is a mobile valeting and detailing service based in Colindale, NW9. We come to your home or work, bring everything with us, and are open 24/7 for out-of-hours call-outs.</p></div>
         <div className="grid gap-6 sm:grid-cols-2">
           {items.map(([t, d]) => (
             <div key={t} className="flex flex-col gap-2 pt-5 border-t-2 border-ink/15"><div className="display text-xl">{t}</div><p className="text-[15px] leading-relaxed text-[#3a3b40]">{d}</p></div>
@@ -223,12 +220,12 @@ export function TrustSection() {
 }
 
 export const FAQ_ITEMS: [string, string][] = [
-  ["How does the deposit work?", "You pay a small deposit online to secure your slot: £20–£30 on Maintenance and Full Detail, 25% on Enhancement, Paint Correction and Ceramic. The balance is paid when the job is finished."],
-  ["Can I cancel or move my booking?", "Yes. Move or cancel up to 24 hours before your slot and your deposit is refunded or carried over. Inside 24 hours the deposit covers the slot we held for you."],
-  ["Do you need water or power?", "No. We bring our own water and power and capture our run-off, so we can work in mews, underground car parks and residents’ bays."],
-  ["Do you really work at night?", "Yes. Book any hour. Night and early-morning slots cost the same, and in central London they avoid Congestion Charge hours."],
-  ["Which areas do you cover?", "All of central and West London, plus most of Greater London and nearby towns. Enter your postcode when you book and we’ll confirm straight away."],
-  ["How long does each package take?", "Maintenance about 1.5 hours, Full Detail 3–4 hours, Enhancement a day, Paint Correction and Ceramic one to two days."],
+  ["How is the price worked out?", "By your car type and the package you choose, plus any extras. You see the full price, line by line, before you book. Nothing to pay up front: you pay on the day once you’re happy."],
+  ["What are your hours?", "Standard hours are 7am to 7pm, every day. We’re also open 24/7 for out-of-hours and emergency call-outs: bookings starting between 7pm and 7am are charged at double rate. Longer jobs, like ceramic coating and paint correction, are daytime only."],
+  ["Do you need water or power?", "No. We bring our own water and power, and rinse with purified spotless water so the car dries without water marks."],
+  ["Where do you cover?", "We’re based in Colindale, NW9. There’s no travel charge within 30 miles. Further out we still come, for 1 per mile beyond 30 miles. In central London the Congestion Charge (18) is added for jobs during charging hours."],
+  ["What if it rains?", "We work in the rain. If you’d prefer to move your booking, we’ll reschedule it free of charge."],
+  ["Can I cancel or move my booking?", "Yes, free of charge up to 24 hours before your slot, from your account or by messaging us."],
 ];
 
 export function FaqSection() {
@@ -252,7 +249,7 @@ export function FinalCta() {
   return (
     <section className="wrap pb-[clamp(64px,8vw,110px)]">
       <div className="card !rounded-lg p-[clamp(28px,5vw,64px)] flex flex-wrap items-center justify-between gap-8">
-        <div className="flex flex-col gap-3"><h2 className="display text-[clamp(30px,4vw,52px)] leading-[1.02]">Ready when you are.<br /><span className="text-ignition">Day or night.</span></h2><p className="text-muted">Book in two minutes. Small deposit, balance when you’re happy.</p></div>
+        <div className="flex flex-col gap-3"><h2 className="display text-[clamp(30px,4vw,52px)] leading-[1.02]">Ready when you are.<br /><span className="text-ignition">Day or night.</span></h2><p className="text-muted">Book in two minutes. Nothing to pay up front.</p></div>
         <div className="flex flex-wrap gap-3"><Link href="/book" className="btn btn-primary">Book a detail <Arrow /></Link><Link href="/quote" className="btn btn-outline">Get a photo quote</Link></div>
       </div>
     </section>
@@ -264,7 +261,8 @@ export function JsonLd() {
     "@context": "https://schema.org",
     "@type": "AutoWash",
     name: "247 Detailing",
-    description: "Mobile car detailing for sports and high-end cars in London, open 24/7.",
+    description: "Mobile car valeting and detailing from Colindale, NW9, across London. Standard hours 7am to 7pm, out-of-hours call-outs 24/7.",
+    address: { "@type": "PostalAddress", addressLocality: "Colindale", addressRegion: "London", postalCode: "NW9", addressCountry: "GB" },
     url: site.url,
     telephone: site.phone || undefined,
     email: site.email || undefined,
