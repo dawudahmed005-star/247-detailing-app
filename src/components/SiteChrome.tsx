@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { MobileMenu } from "./MobileMenu";
 import { Arrow, Chat, Phone, User } from "./icons";
 import { site, whatsappLink } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
@@ -38,16 +39,7 @@ export function SiteHeader() {
           )}
           <a href={whatsappLink("Hi 247 Detailing, I'd like to book a detail")} className="hidden sm:inline-flex btn btn-outline !min-h-[46px] !px-3.5" aria-label="Message us on WhatsApp"><Chat /></a>
           <Link href="/account" className="hidden sm:inline-flex xl:hidden btn btn-outline !min-h-[46px] !px-3.5" aria-label="My bookings"><User /></Link>
-          <details className="xl:hidden">
-            <summary className="list-none [&::-webkit-details-marker]:hidden btn btn-outline !min-h-[46px] !px-3.5 cursor-pointer" aria-label="Menu">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-            </summary>
-            <div className="absolute left-0 right-0 top-full bg-ink border-b border-graphite shadow-2xl px-[clamp(20px,4vw,48px)] py-4 flex flex-col text-[17px]">
-              {[["/services", "All services"], ["/compare", "Prices"], ["/#memberships", "Memberships"], ["/areas", "Areas"], ["/blog", "Guides"], ["/about", "About"], ["/contact", "Contact"], ["/quote", "Photo quote"], ["/account", "My bookings"]].map(([h, l]) => (
-                <Link key={h} href={h} className="py-2 font-medium hover:text-ignition">{l}</Link>
-              ))}
-            </div>
-          </details>
+          <MobileMenu />
           <Link href="/book" className="btn btn-primary !min-h-[46px] whitespace-nowrap">Book now</Link>
         </div>
       </div>
