@@ -3,6 +3,7 @@ import { Logo } from "./Logo";
 import { Arrow, Chat, Phone, User } from "./icons";
 import { site, whatsappLink } from "@/lib/site";
 import { AREAS } from "@/lib/areas";
+import { SEO_SERVICES } from "@/lib/seoServices";
 
 export function PromoBar() {
   return (
@@ -21,7 +22,7 @@ export function SiteHeader() {
           <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.5em] text-chrome">DETAILING</span>
         </Link>
         <nav aria-label="Main" className="hidden lg:flex flex-wrap gap-x-7 gap-y-1 text-[15px] font-medium">
-          <Link href="/#services" className="hover:text-ignition">Services</Link>
+          <Link href="/services" className="hover:text-ignition">Services</Link>
           <Link href="/#memberships" className="hover:text-ignition">Memberships</Link>
           <Link href="/#areas" className="hover:text-ignition">Areas</Link>
           <Link href="/#track" className="hover:text-ignition">Live tracking</Link>
@@ -59,7 +60,7 @@ export function SiteFooter() {
   ].filter(([, u]) => u);
   return (
     <footer className="border-t border-graphite pb-24 lg:pb-0">
-      <div className="wrap grid gap-10 py-12 md:grid-cols-[1.2fr_1fr_1fr]">
+      <div className="wrap grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1.2fr_1.2fr]">
         <div className="flex flex-col gap-3.5">
           <Logo width={140} title="247 Detailing" />
           <span className="text-[11px] font-semibold tracking-[0.5em] text-chrome">DETAILING</span>
@@ -73,6 +74,12 @@ export function SiteFooter() {
           <Link href="/quote" className="hover:text-ignition">Photo quote</Link>
           <Link href="/account" className="hover:text-ignition">My bookings</Link>
           {socials.map(([n, u]) => <a key={n} href={u} className="hover:text-ignition" rel="noopener">{n}</a>)}
+        </div>
+        <div className="flex flex-col gap-2.5 text-[15px]">
+          <div className="label !text-muted mb-1">Services</div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-chrome">
+            {SEO_SERVICES.map((s) => <Link key={s.slug} href={`/services/${s.slug}`} className="hover:text-ignition">{s.name}</Link>)}
+          </div>
         </div>
         <div className="flex flex-col gap-2.5 text-[15px]">
           <div className="label !text-muted mb-1">Areas</div>

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AREAS } from "@/lib/areas";
+import { SEO_SERVICES } from "@/lib/seoServices";
 import { AreasSection, FaqSection, FinalCta, Hero, HowItWorks, MakesStrip, Points, ServicesSection, TrackingSection } from "@/components/home/Sections";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +26,10 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       <ServicesSection />
       <HowItWorks />
       <TrackingSection />
+      <section className="wrap pb-[clamp(48px,6vw,80px)] flex flex-col gap-5">
+        <h2 className="display text-[clamp(24px,3vw,36px)]">Our services in {a.name}</h2>
+        <div className="flex flex-wrap gap-2.5">{SEO_SERVICES.map((s) => <Link key={s.slug} href={`/services/${s.slug}`} className="px-4 py-2 rounded-full border border-line-2 text-[15px] hover:border-bone">{s.name}</Link>)}</div>
+      </section>
       <AreasSection highlight={a.slug} />
       <FaqSection />
       <FinalCta />

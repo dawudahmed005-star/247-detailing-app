@@ -10,7 +10,7 @@ import { Packages } from "./Packages";
 
 const MAKES = ["Porsche", "Ferrari", "Lamborghini", "McLaren", "Aston Martin", "Bentley", "Rolls-Royce", "Range Rover", "Mercedes-AMG", "BMW M", "Audi RS", "Tesla"];
 
-export function Hero({ kicker, title, accent, intro }: { kicker: string; title: string; accent: string; intro: string }) {
+export function Hero({ kicker, title, accent, intro, bookHref = "/book", bookLabel = "Book a detail", secondaryHref = "/#services", secondaryLabel = "See prices" }: { kicker: string; title: string; accent: string; intro: string; bookHref?: string; bookLabel?: string; secondaryHref?: string; secondaryLabel?: string }) {
   return (
     <section className="wrap flex flex-wrap items-center gap-12 pt-[clamp(48px,8vw,110px)] pb-[clamp(48px,7vw,96px)]">
       <div className="flex-[999_1_520px] min-w-0 flex flex-col gap-6">
@@ -18,8 +18,8 @@ export function Hero({ kicker, title, accent, intro }: { kicker: string; title: 
         <h1 className="display font-black text-[clamp(46px,7.2vw,108px)] leading-[0.94]">{title}<br /><span className="text-ignition">{accent}</span></h1>
         <p className="max-w-[560px] text-[clamp(17px,1.5vw,20px)] leading-relaxed text-chrome">{intro}</p>
         <div className="flex flex-wrap gap-3.5">
-          <Link href="/book" className="btn btn-primary">Book a detail <Arrow /></Link>
-          <Link href="/#services" className="btn btn-outline">See prices</Link>
+          <Link href={bookHref} className="btn btn-primary">{bookLabel} <Arrow /></Link>
+          <Link href={secondaryHref} className="btn btn-outline">{secondaryLabel}</Link>
         </div>
       </div>
       <div className="flex-[1_1_360px] min-w-0 relative aspect-square max-h-[500px] card !rounded-lg overflow-hidden flex flex-col items-center justify-center gap-5">
