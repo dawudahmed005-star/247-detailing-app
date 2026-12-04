@@ -5,24 +5,24 @@ import { londonDateStr, londonHour, londonTime, londonWeekday } from "./time";
 export const BANDS = ["small", "medium", "large", "xl"] as const;
 export type Band = (typeof BANDS)[number];
 
-/** What customers pick. Each type maps to a price band. */
+/** What customers pick: four sizes, each with plenty of example cars. */
 export const VEHICLE_TYPES = [
-  { id: "city", label: "City car", examples: "Fiat 500, VW Polo, Toyota Yaris, Mini", band: "small" },
-  { id: "hatchback", label: "Hatchback", examples: "VW Golf, Audi A3, BMW 1 Series, Ford Focus", band: "medium" },
-  { id: "coupe", label: "Coupé or convertible", examples: "BMW 4 Series, Audi TT, Porsche 911, Mercedes CLE", band: "medium" },
-  { id: "saloon", label: "Saloon", examples: "BMW 3 Series, Mercedes C-Class, Audi A4, Tesla Model 3", band: "medium" },
-  { id: "small-suv", label: "Small SUV or crossover", examples: "Nissan Qashqai, Audi Q3, BMW X1, VW T-Roc", band: "medium" },
-  { id: "large-saloon", label: "Large saloon", examples: "BMW 5 and 7 Series, Mercedes E and S-Class, Tesla Model S", band: "large" },
-  { id: "estate", label: "Estate", examples: "Audi A4 Avant, BMW Touring, Volvo V60, Skoda Superb", band: "large" },
-  { id: "suv", label: "SUV", examples: "Porsche Macan, BMW X3, Audi Q5, Range Rover Evoque, Tesla Model Y", band: "large" },
-  { id: "4x4", label: "Large SUV or 4x4", examples: "Range Rover, BMW X5, Porsche Cayenne, Audi Q7, Volvo XC90", band: "xl" },
-  { id: "mpv", label: "MPV or 7-seater", examples: "VW Touran, Ford Galaxy, Mercedes V-Class", band: "xl" },
-  { id: "van", label: "Van", examples: "VW Transporter, Ford Transit Custom, Vauxhall Vivaro", band: "xl" },
+  { id: "small", label: "Small car", kinds: "City cars and superminis",
+    examples: "Fiat 500, VW Polo, VW Up, Toyota Yaris, Toyota Aygo, Mini, Ford Fiesta, Renault Clio, Peugeot 208, Vauxhall Corsa, Kia Picanto, Hyundai i10, Skoda Fabia, Seat Ibiza, Smart", band: "small" },
+  { id: "medium", label: "Medium car", kinds: "Hatchbacks, saloons, coupés, convertibles and small SUVs",
+    examples: "VW Golf, Audi A3, BMW 1 and 3 Series, Mercedes A and C-Class, Ford Focus, Tesla Model 3, Toyota Corolla, Audi A4, BMW 4 Series, Audi TT, Porsche 911, Nissan Juke, Nissan Qashqai, Audi Q2 and Q3, BMW X1, VW T-Roc, Kia Sportage", band: "medium" },
+  { id: "large", label: "Large car", kinds: "Estates, large saloons and mid-size SUVs",
+    examples: "BMW 5 Series, Mercedes E-Class, Audi A6, Tesla Model S, BMW 3 and 5 Series Touring, Audi A4 and A6 Avant, Volvo V60 and V90, Skoda Superb and Octavia Estate, Porsche Macan, BMW X3 and X4, Audi Q5, Mercedes GLC, Tesla Model Y, Range Rover Evoque and Velar, Volvo XC60", band: "large" },
+  { id: "xl", label: "Extra large", kinds: "Large SUVs, 4x4s, 7-seaters, MPVs and vans",
+    examples: "Range Rover, Range Rover Sport, Land Rover Defender and Discovery, BMW X5 and X7, Porsche Cayenne, Audi Q7 and Q8, Mercedes GLE, GLS and G-Class, Volvo XC90, Bentley Bentayga, Ford Galaxy, VW Touran and Sharan, Mercedes V-Class, VW Transporter, Ford Transit Custom, Vauxhall Vivaro", band: "xl" },
 ] as const;
 export type VehicleTypeId = (typeof VEHICLE_TYPES)[number]["id"];
 
-// Cars saved before car types existed.
-const LEGACY: Record<string, VehicleTypeId> = { standard: "saloon", suv: "suv", supercar: "coupe" };
+// Car types saved before the four sizes.
+const LEGACY: Record<string, VehicleTypeId> = {
+  standard: "medium", supercar: "medium", city: "small", hatchback: "medium", coupe: "medium", saloon: "medium", "small-suv": "medium",
+  "large-saloon": "large", estate: "large", suv: "large", "4x4": "xl", mpv: "xl", van: "xl",
+};
 
 /** Car types for dropdowns (id, label). */
 export const SIZES = VEHICLE_TYPES.map((v) => ({ id: v.id as string, label: v.label as string, short: v.label as string }));
@@ -48,6 +48,9 @@ export function priceFor(s: PricedService, typeId: string) {
 export function fromPrice(s: PricedService) {
   return Math.min(...[s.priceSmall, s.priceMedium, s.priceLarge, s.priceXl].filter((x): x is number => x != null), s.priceStandard);
 }
+
+/** Every booking is secured with a 20 deposit; the rest is paid on the day. */
+export const DEPOSIT = 2000;
 
 export function depositFor(s: PricedService, total: number) {
   if (s.depositType === "percent") return Math.round((total * s.depositValue) / 100 / 100) * 100;

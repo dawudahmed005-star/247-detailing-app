@@ -89,7 +89,7 @@ async function sendConfirmation(b: typeof schema.bookings.$inferSelect) {
   const [s] = await db.select().from(schema.services).where(eq(schema.services.id, b.serviceId));
   const link = `${site.url}/track/${b.code}`;
   const lines = (b.breakdown?.length ? b.breakdown : [{ label: s.name, amount: b.priceTotal }]).map((l) => `  ${l.label}: ${gbp(l.amount)}`).join("\n");
-  const pay = b.depositPaid ? `Deposit paid: ${gbp(b.depositAmount)}. Balance on the day: ${gbp(b.priceTotal - b.depositAmount)}.` : `Total ${gbp(b.priceTotal)}, paid on the day when you're happy.`;
+  const pay = b.depositPaid ? `Deposit paid: ${gbp(b.depositAmount)}. Balance on the day: ${gbp(b.priceTotal - b.depositAmount)}.` : `Total ${gbp(b.priceTotal)}. A ${gbp(b.depositAmount)} deposit secures your booking: we'll message you shortly with how to pay it. Balance of ${gbp(b.priceTotal - b.depositAmount)} on the day.`;
   await notify({
     bookingId: b.id, email: c.email, phone: c.phone,
     subject: `Booked: ${s.name}, ${fmt.long(b.startsAt)}`,
@@ -107,12 +107,12 @@ export async function confirmBooking(code: string) {
   return u;
 }
 
-/** No card payments yet: confirm straight away, everything is paid on the day. */
+/** No card payments yet: confirm straight away; the deposit is collected by message, the balance on the day. */
 export async function confirmPayOnDay(code: string) {
   const db = await getDb();
   const [b] = await db.select().from(schema.bookings).where(eq(schema.bookings.code, code));
   if (!b || b.status !== "pending_payment") return b;
-  const [u] = await db.update(schema.bookings).set({ status: "confirmed", depositAmount: 0 }).where(eq(schema.bookings.id, b.id)).returning();
+  const [u] = await db.update(schema.bookings).set({ status: "confirmed" }).where(eq(schema.bookings.id, b.id)).returning();
   await sendConfirmation(u);
   return u;
 }

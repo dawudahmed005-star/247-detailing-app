@@ -26,7 +26,7 @@ function NextCard({ b }: { b: AccountBooking }) {
       <dl className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-1.5 text-[15px]">
         <dt className="text-muted">Detailer</dt><dd>{b.detailer ?? "We’ll confirm"}</dd>
         <dt className="text-muted">Where</dt><dd>{b.address}, {b.postcode}</dd>
-        <dt className="text-muted">To pay</dt><dd>{b.balancePaid ? "Paid in full" : `${price(b.priceTotal - b.depositAmount)} on the day (deposit ${price(b.depositAmount)} paid)`}</dd>
+        <dt className="text-muted">To pay</dt><dd>{b.balancePaid ? "Paid in full" : `${price(b.priceTotal - b.depositAmount)} on the day (deposit ${price(b.depositAmount)} ${b.depositPaid ? "paid" : "due"})`}</dd>
         <dt className="text-muted">Reference</dt><dd className="font-mono">{b.code}</dd>
       </dl>
       <div className="flex flex-wrap gap-3">
@@ -138,7 +138,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <form action={addMyCar} className="grid gap-3 mt-4 grid-cols-2">
                 <label className="field">Make<input className="input" name="make" required /></label>
                 <label className="field">Model<input className="input" name="model" required /></label>
-                <label className="field col-span-2">Car type<select className="input" name="size" defaultValue="hatchback">{SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+                <label className="field col-span-2">Car type<select className="input" name="size" defaultValue="medium">{SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
                 <label className="field col-span-2">Registration (optional)<input className="input uppercase" name="reg" /></label>
                 <button className="btn btn-outline col-span-2">Save car</button>
               </form>

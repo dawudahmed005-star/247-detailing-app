@@ -1,3 +1,4 @@
+import { CarSizeGuide } from "@/components/CarSizeGuide";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog";
@@ -14,10 +15,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const COLS: [string, string, string][] = [
-  ["city", "City car", "Fiat 500, Polo, Yaris"],
-  ["hatchback", "Hatchback, saloon, coupé, small SUV", "Golf, 3 Series, 911, Qashqai"],
-  ["suv", "Estate, SUV, large saloon", "Macan, X3, 5 Series, Touring"],
-  ["4x4", "Large SUV, 4x4, MPV, van", "Range Rover, X5, Q7, Transporter"],
+  ["small", "Small car", "Fiat 500, Polo, Yaris, Mini"],
+  ["medium", "Medium car", "Golf, 3 Series, Model 3, Qashqai"],
+  ["large", "Large car", "5 Series, Touring, Macan, X3"],
+  ["xl", "Extra large", "Range Rover, X5, Q7, Transporter"],
 ];
 
 export default async function Compare() {
@@ -28,7 +29,7 @@ export default async function Compare() {
       <section className="wrap py-[clamp(40px,7vw,96px)] flex flex-col gap-4">
         <div className="label">Prices</div>
         <h1 className="display text-[clamp(38px,6vw,76px)] leading-[0.98]">Clear prices,<br /><span className="text-ignition">by car type.</span></h1>
-        <p className="text-lg text-chrome max-w-2xl">Find your car type across the top. Nothing to pay up front: you pay on the day. Not sure which package? <Link href="/blog/how-to-choose-a-detailing-package" className="text-ignition">Read our quick guide</Link> or <Link href="/quote" className="text-ignition">send us photos</Link>.</p>
+        <p className="text-lg text-chrome max-w-2xl">Find your car size across the top. A 20 deposit secures your booking; the rest is paid on the day. Not sure which package? <Link href="/blog/how-to-choose-a-detailing-package" className="text-ignition">Read our quick guide</Link> or <Link href="/quote" className="text-ignition">send us photos</Link>.</p>
       </section>
 
       {groups.map(([title, list]) => list.length > 0 && (
@@ -75,6 +76,12 @@ export default async function Compare() {
           </div>
         </section>
       ))}
+
+      <section id="sizes" className="wrap pb-[clamp(40px,6vw,72px)] flex flex-col gap-5">
+          <h2 className="display text-[clamp(26px,3.4vw,40px)]">Which size is my car?</h2>
+          <p className="text-sm text-muted max-w-[60ch]">Find your car below. Not listed or not sure? Pick the closest size, or message us a photo and we’ll tell you.</p>
+          <CarSizeGuide />
+        </section>
 
       {addons.length > 0 && (
         <section className="wrap pb-[clamp(40px,6vw,72px)] flex flex-col gap-5">

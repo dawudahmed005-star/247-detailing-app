@@ -96,7 +96,7 @@ export async function createJob(fd: FormData) {
   const pc = normalisePostcode(str(fd.get("postcode")));
   if (!pc) redirect("/admin/jobs/new?error=postcode");
   const [svc] = await db.select().from(schema.services).where(eq(schema.services.id, Number(fd.get("serviceId"))));
-  const size = str(fd.get("size")) || "hatchback";
+  const size = str(fd.get("size")) || "medium";
   const [h, m] = str(fd.get("time")).split(":").map(Number);
   const start = londonTime(str(fd.get("date")), h || 9, m || 0);
   const end = new Date(start.getTime() + svc.durationMins * 60000);

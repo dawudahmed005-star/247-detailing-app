@@ -13,13 +13,13 @@ type Service = {
 type Addon = { id: number; name: string; description: string | null; price: number };
 
 export function Packages({ services, addons }: { services: Service[]; addons: Addon[] }) {
-  const [type, setType] = useState<string>("hatchback");
+  const [type, setType] = useState<string>("medium");
   const groups: [string, Service[]][] = [["Valeting", services.filter((s) => s.category !== "detail")], ["Detailing and protection", services.filter((s) => s.category === "detail")]];
   return (
     <div className="flex flex-col gap-8">
       <label className="field max-w-md">Your car type
         <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
-          {VEHICLE_TYPES.map((v) => <option key={v.id} value={v.id}>{v.label} ({v.examples.split(",").slice(0, 2).join(",")})</option>)}
+          {VEHICLE_TYPES.map((v) => <option key={v.id} value={v.id}>{v.label}: {v.kinds.toLowerCase()}</option>)}
         </select>
       </label>
       {groups.map(([title, list]) => list.length > 0 && (

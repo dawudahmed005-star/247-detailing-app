@@ -12,7 +12,7 @@ export default function Terms() {
       <h2>Travel and the Congestion Charge</h2>
       <p>We are based in Colindale, NW9. There is no travel charge within 30 miles. Beyond 30 miles, travel is charged per mile for the distance over 30 miles, as shown when you book. For addresses inside the central London Congestion Charge zone, the daily charge is added to jobs that take place during charging hours.</p>
       <h2>Payment</h2>
-      <p>Unless we ask for a deposit when you book, you pay in full on the day once the work is finished.</p>
+      <p>A deposit of £20 secures your booking and comes off your total. The balance is paid on the day once the work is finished.</p>
       <h2>Changes and cancellations</h2>
       <p>You can move or cancel free of charge up to 24 hours before your booking. Inside 24 hours, or if we cannot access the car when we arrive, we may charge for the time we held for you.</p>
       <h2>Weather</h2>

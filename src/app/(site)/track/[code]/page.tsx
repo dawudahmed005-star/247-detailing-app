@@ -29,7 +29,7 @@ export default async function Track({ params }: { params: Promise<{ code: string
           <div className="text-sm text-chrome">{veh.make} {veh.model}{b.addons.length > 0 && ` · ${b.addons.map((a) => a.name).join(", ")}`}</div>
           <div className="text-sm text-chrome">{fmt.long(b.startsAt)}</div>
           <div className="text-sm text-chrome">{b.address}, {b.postcode}</div>
-          <div className="text-sm text-muted">{b.depositPaid ? `Deposit paid: ${price(b.depositAmount)} · Balance on the day: ${price(b.priceTotal - b.depositAmount)}` : `Total ${price(b.priceTotal)}, paid on the day`}</div>
+          <div className="text-sm text-muted">{b.depositPaid ? `Deposit paid: ${price(b.depositAmount)} · Balance on the day: ${price(b.priceTotal - b.depositAmount)}` : `Total ${price(b.priceTotal)} · Deposit ${price(b.depositAmount)} due · Balance on the day: ${price(b.priceTotal - b.depositAmount)}`}</div>
         </div>
         <div className="card p-6 flex flex-col gap-3">
           <div className="label !text-muted">Your detailer</div>

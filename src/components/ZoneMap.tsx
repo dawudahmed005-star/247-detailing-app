@@ -1,42 +1,43 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import "leaflet/dist/leaflet.css";
 import { BASE, CONGESTION_CHARGE, FREE_MILES, MAX_MILES, PER_MILE, VEHICLE_TYPES, price, quote } from "@/lib/pricing";
 
 type Service = { id: number; slug: string; name: string; priceSmall: number | null; priceMedium: number | null; priceLarge: number | null; priceXl: number | null; priceStandard: number; depositType: string; depositValue: number; durationMins: number };
 type Result = { postcode: string; lat: number | null; lng: number | null; miles: number | null; zone: "free" | "extra" | "quote"; travel: number; congestion: boolean; district: string | null };
 
 const MILE = 1609.344;
+const ORIGIN = "Colindale, London NW9";
+/** Pixels per mile on a Google map at this zoom, at our latitude (standard Web Mercator scale). */
+const pxPerMile = (z: number) => (MILE * 2 ** z * 256) / (40075016.686 * Math.cos((BASE.lat * Math.PI) / 180));
+const embed = (q: string) => `https://maps.google.com/maps?${q}&hl=en&output=embed`;
 
-/** Map of our free zone (30 miles from Colindale) with a postcode checker that prices travel and a package. */
+/** Google map of our free zone (30 miles from Colindale) with a postcode checker that shows the route and prices travel and a package. */
 export function ZoneMap({ services }: { services: Service[] }) {
-  const el = useRef<HTMLDivElement>(null);
-  const map = useRef<import("leaflet").Map | null>(null);
-  const pin = useRef<import("leaflet").Marker | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(0);
+  const [view, setView] = useState<"zone" | "route">("zone");
   const [pc, setPc] = useState("");
   const [res, setRes] = useState<Result | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const [type, setType] = useState("hatchback");
+  const [type, setType] = useState("medium");
   const [svcId, setSvcId] = useState(services.find((s) => s.slug === "full-valet")?.id ?? services[0]?.id);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const L = await import("leaflet");
-      if (cancelled || !el.current || map.current) return;
-      const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false }).setView([BASE.lat, BASE.lng], 8);
-      map.current = m;
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: "© OpenStreetMap contributors © CARTO", maxZoom: 19 }).addTo(m);
-      L.control.zoom({ position: "bottomright" }).addTo(m);
-      L.circle([BASE.lat, BASE.lng], { radius: MAX_MILES * MILE, color: "#FF4D17", weight: 1, dashArray: "4 6", fillOpacity: 0.03 }).addTo(m);
-      const free = L.circle([BASE.lat, BASE.lng], { radius: FREE_MILES * MILE, color: "#FF4D17", weight: 2, fillColor: "#FF4D17", fillOpacity: 0.12 }).addTo(m);
-      L.marker([BASE.lat, BASE.lng], { icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: `<div style="width:18px;height:18px;border-radius:50%;background:#FF4D17;border:3px solid #0B0B0C"></div>` }), title: "247 Detailing, Colindale NW9" }).addTo(m).bindTooltip("247 Detailing · Colindale, NW9", { direction: "top" });
-      m.fitBounds(free.getBounds().pad(0.15));
-    })();
-    return () => { cancelled = true; };
+    if (!box.current) return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(box.current);
+    return () => ro.disconnect();
   }, []);
+
+  // Zoom so the whole 30-mile circle fits: 9 on wider screens, 8 on phones.
+  const z = w >= 560 ? 9 : 8;
+  const r30 = FREE_MILES * pxPerMile(z);
+  const r60 = MAX_MILES * pxPerMile(z);
+  const zoneSrc = embed(`q=${encodeURIComponent(ORIGIN)}&ll=${BASE.lat},${BASE.lng}&z=${z}`);
+  const routeSrc = res ? embed(`saddr=${encodeURIComponent(ORIGIN)}&daddr=${encodeURIComponent(res.postcode)}`) : "";
+  const openLink = res ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(ORIGIN)}&destination=${encodeURIComponent(res.postcode)}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ORIGIN)}`;
 
   async function check() {
     setErr(""); setBusy(true);
@@ -45,13 +46,7 @@ export function ZoneMap({ services }: { services: Service[] }) {
       const j = await r.json();
       if (!j.ok) { setErr(j.error); setRes(null); return; }
       setRes(j); setPc(j.postcode);
-      const L = await import("leaflet");
-      if (map.current && j.lat != null) {
-        const icon = L.divIcon({ className: "", iconSize: [22, 22], iconAnchor: [11, 11], html: `<div style="width:22px;height:22px;border-radius:50%;background:#F2F1EE;border:3px solid #0B0B0C;box-shadow:0 0 0 8px rgba(242,241,238,.2)"></div>` });
-        if (pin.current) pin.current.setLatLng([j.lat, j.lng]); else pin.current = L.marker([j.lat, j.lng], { icon }).addTo(map.current);
-        pin.current.bindTooltip(j.postcode, { permanent: true, direction: "top", offset: [0, -12] });
-        map.current.fitBounds(L.latLngBounds([[BASE.lat, BASE.lng], [j.lat, j.lng]]).pad(0.3));
-      }
+      setView("route");
     } catch { setErr("Couldn’t check that postcode. Try again."); } finally { setBusy(false); }
   }
 
@@ -59,18 +54,43 @@ export function ZoneMap({ services }: { services: Service[] }) {
   const est = svc && res && res.zone !== "quote" ? quote({ service: svc, typeId: type, addons: [], miles: res.miles }) : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] items-start">
+    <div className="grid gap-6 grid-cols-1 lg:grid-cols-[1.4fr_1fr] items-start">
       <div className="card overflow-hidden">
-        <div ref={el} className="h-[420px] sm:h-[520px] w-full bg-[#121315]" role="img" aria-label={`Map of our service area: no travel charge within ${FREE_MILES} miles of Colindale, NW9`} />
+        {res && (
+          <div className="flex gap-2 p-3 border-b border-line" role="tablist" aria-label="Map view">
+            {(["zone", "route"] as const).map((v) => (
+              <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                className={`px-4 min-h-[40px] rounded-full border text-sm ${view === v ? "border-ignition bg-ignition/10" : "border-line-2"}`}>{v === "zone" ? "Our zone" : `Route to ${res.postcode}`}</button>
+            ))}
+          </div>
+        )}
+        <div ref={box} className="relative h-[420px] sm:h-[540px] w-full bg-[#121315] overflow-hidden">
+          {w > 0 && view === "zone" && (
+            <>
+              <iframe key={zoneSrc} src={zoneSrc} title={`Google map of our service area around ${ORIGIN}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 w-full h-full border-0" />
+              {/* The zone rings sit on top of the map, so the map is fixed in place here. */}
+              <div className="absolute inset-0" aria-hidden="true" />
+              <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                <circle cx="50%" cy="50%" r={r60} fill="rgba(255,77,23,0.04)" stroke="#FF4D17" strokeWidth="1.5" strokeDasharray="5 7" />
+                <circle cx="50%" cy="50%" r={r30} fill="rgba(255,77,23,0.14)" stroke="#FF4D17" strokeWidth="2.5" />
+              </svg>
+              <a href={openLink} target="_blank" rel="noopener" className="absolute right-3 bottom-3 btn btn-outline !min-h-[40px] !px-3 text-xs bg-ink/90">Open in Google Maps ↗</a>
+            </>
+          )}
+          {view === "route" && res && (
+            <iframe key={routeSrc} src={routeSrc} title={`Google Maps route from ${ORIGIN} to ${res.postcode}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 w-full h-full border-0" />
+          )}
+        </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 p-4 text-sm text-chrome border-t border-line">
           <span className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full bg-ignition/40 border-2 border-ignition" />Within {FREE_MILES} miles: no travel charge</span>
           <span className="flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border-2 border-dashed border-ignition" />{FREE_MILES} to {MAX_MILES} miles: {price(PER_MILE)} per extra mile</span>
+          {view === "route" && res && <a href={openLink} target="_blank" rel="noopener" className="underline text-ignition">Open route in Google Maps ↗</a>}
         </div>
       </div>
       <div className="card p-6 flex flex-col gap-4">
         <div className="label">Check your address</div>
         <div className="flex gap-3 items-end">
-          <label className="field flex-1">Postcode<input className="input uppercase" value={pc} onChange={(e) => setPc(e.target.value)} onKeyDown={(e) => e.key === "Enter" && check()} placeholder="NW9 5XX" autoComplete="postal-code" /></label>
+          <label className="field flex-1 min-w-0">Postcode<input className="input uppercase w-full" value={pc} onChange={(e) => setPc(e.target.value)} onKeyDown={(e) => e.key === "Enter" && check()} placeholder="NW9 5XX" autoComplete="postal-code" /></label>
           <button type="button" className="btn btn-primary" onClick={check} disabled={busy || pc.trim().length < 5}>{busy ? "…" : "Check"}</button>
         </div>
         {err && <p className="text-sm text-ignition">{err}</p>}

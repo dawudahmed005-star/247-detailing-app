@@ -5,7 +5,7 @@ import { seoService } from "@/lib/seoServices";
 import { AREAS } from "@/lib/areas";
 import { getCatalog } from "@/lib/catalog";
 import { Fragment } from "react";
-import { price, fromPrice, durationLabel, priceFor } from "@/lib/pricing";
+import { price, fromPrice, durationLabel, priceFor, VEHICLE_TYPES } from "@/lib/pricing";
 import { ReadMore } from "@/components/PackageDetails";
 import { site } from "@/lib/site";
 import { Arrow } from "@/components/icons";
@@ -76,14 +76,14 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                   <>
                     <p className="text-sm text-muted">{pkg.name} · {durationLabel(pkg.durationMins)}. Price by car type:</p>
                     <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
-                      {[["City car", "city"], ["Hatchback, saloon, coupé", "hatchback"], ["Estate, SUV, large saloon", "suv"], ["4x4, MPV, van", "4x4"]].map(([l, id]) => <Fragment key={id}><dt className="text-chrome">{l}</dt><dd className="font-mono text-right">{price(priceFor(pkg, id))}</dd></Fragment>)}
+                      {VEHICLE_TYPES.map((v) => [`${v.label} (${v.kinds.toLowerCase()})`, v.id]).map(([l, id]) => <Fragment key={id}><dt className="text-chrome">{l}</dt><dd className="font-mono text-right">{price(priceFor(pkg, id))}</dd></Fragment>)}
                     </dl>
                     <ReadMore details={pkg.details} label="Everything included" />
                   </>
                 )}
               </>
             )}
-            <ul className="text-sm text-chrome flex flex-col gap-1.5"><li>Standard hours 7am to 7pm, out-of-hours call-outs at double rate</li><li>Spotless purified water and top products</li><li>Nothing up front: pay on the day</li></ul>
+            <ul className="text-sm text-chrome flex flex-col gap-1.5"><li>Standard hours 7am to 7pm, out-of-hours call-outs at double rate</li><li>Spotless purified water and top products</li><li>20 deposit to book, the rest on the day</li></ul>
             <Link href={bookHref} className="btn btn-primary">{s.quoteOnly ? "Get a quote" : "Book online"} <Arrow /></Link>
           </aside>
         </div>

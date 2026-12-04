@@ -81,7 +81,7 @@ export function HowItWorks() {
     ["01", "Choose your package", "Pick your car type, see the exact price and add any extras."],
     ["02", "Pick a time", "Standard hours 7am to 7pm, or an out-of-hours call-out at double rate."],
     ["03", "We message on the way", "Your detailer tells you how many minutes away they are."],
-    ["04", "Pay when you’re happy", "Nothing up front. Pay on the day once the job is done."],
+    ["04", "Pay the balance on the day", "A 20 deposit secures your booking. The rest is paid once the job is done."],
   ];
   return (
     <section className="bg-panel border-y border-graphite">
@@ -220,7 +220,7 @@ export function TrustSection() {
 }
 
 export const FAQ_ITEMS: [string, string][] = [
-  ["How is the price worked out?", "By your car type and the package you choose, plus any extras. You see the full price, line by line, before you book. Nothing to pay up front: you pay on the day once you’re happy."],
+  ["How is the price worked out?", "By your car type and the package you choose, plus any extras. You see the full price, line by line, before you book. A 20 deposit secures your booking and comes off the total. The rest is paid on the day."],
   ["What are your hours?", "Standard hours are 7am to 7pm, every day. We’re also open 24/7 for out-of-hours and emergency call-outs: bookings starting between 7pm and 7am are charged at double rate. Longer jobs, like ceramic coating and paint correction, are daytime only."],
   ["Do you need water or power?", "No. We bring our own water and power, and rinse with purified spotless water so the car dries without water marks."],
   ["Where do you cover?", "We’re based in Colindale, NW9. There’s no travel charge within 30 miles. Further out we still come, for 1 per mile beyond 30 miles. In central London the Congestion Charge (18) is added for jobs during charging hours."],
@@ -249,7 +249,7 @@ export function FinalCta() {
   return (
     <section className="wrap pb-[clamp(64px,8vw,110px)]">
       <div className="card !rounded-lg p-[clamp(28px,5vw,64px)] flex flex-wrap items-center justify-between gap-8">
-        <div className="flex flex-col gap-3"><h2 className="display text-[clamp(30px,4vw,52px)] leading-[1.02]">Ready when you are.<br /><span className="text-ignition">Day or night.</span></h2><p className="text-muted">Book in two minutes. Nothing to pay up front.</p></div>
+        <div className="flex flex-col gap-3"><h2 className="display text-[clamp(30px,4vw,52px)] leading-[1.02]">Ready when you are.<br /><span className="text-ignition">Day or night.</span></h2><p className="text-muted">Book in two minutes. A 20 deposit secures your slot.</p></div>
         <div className="flex flex-wrap gap-3"><Link href="/book" className="btn btn-primary">Book a detail <Arrow /></Link><Link href="/quote" className="btn btn-outline">Get a photo quote</Link></div>
       </div>
     </section>

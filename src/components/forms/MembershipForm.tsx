@@ -5,7 +5,7 @@ import { Arrow } from "../icons";
 
 export function MembershipForm({ initialPlan }: { initialPlan: string }) {
   const [plan, setPlan] = useState(PLANS.some((p) => p.id === initialPlan) ? initialPlan : "fortnightly");
-  const [f, setF] = useState({ name: "", email: "", phone: "", postcode: "", make: "", model: "", size: "hatchback" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", postcode: "", make: "", model: "", size: "medium" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });

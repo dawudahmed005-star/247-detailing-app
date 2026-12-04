@@ -184,8 +184,10 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
           {step >= 2 && <button type="button" className="self-start text-sm text-ignition font-semibold" onClick={() => setExtrasOpen(true)}>{addons.length ? "Edit extras" : "+ Add extras"}</button>}
           <div className="border-t border-line pt-3 flex justify-between gap-3 font-semibold text-lg"><span>Total</span><span className="font-mono text-ignition">{q ? price(q.total) : "–"}</span></div>
           {!slot && <p className="text-xs text-muted">Daytime price shown. Times between 7pm and 7am are charged at double rate.</p>}
-          {payOnline ? <div className="flex justify-between gap-3 text-sm"><span>Deposit today</span><span className="font-mono">{price(deposit)}</span></div>
-            : <p className="text-xs text-muted">Nothing to pay now. Pay on the day once you’re happy.</p>}
+          {q && <div className="flex flex-col gap-1 text-sm">
+            <div className="flex justify-between gap-3"><span>{payOnline ? "Deposit today" : "Deposit to secure"}</span><span className="font-mono">{price(deposit)}</span></div>
+            <div className="flex justify-between gap-3 text-muted"><span>Balance on the day</span><span className="font-mono">{price(q.total - deposit)}</span></div>
+          </div>}
           {slot && <div className="text-sm text-chrome border-t border-line pt-3">{when(slot.start, false)}{pc && ` · ${pc.postcode}`}</div>}
         </>
       )}
@@ -210,13 +212,14 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
         <div className="card p-[clamp(18px,3vw,32px)] flex flex-col gap-6">
           {step === 0 && (
             <>
-              <div className="flex flex-col gap-1.5"><h2 className="display text-2xl">What type of car is it?</h2><p className="text-sm text-muted">Prices are set by the size of your car. Not sure? Pick the closest match.</p></div>
+              <div className="flex flex-col gap-1.5"><h2 className="display text-2xl">What size is your car?</h2><p className="text-sm text-muted">Prices are set by the size of your car. Find yours in the examples. Not sure? Pick the closest size.</p></div>
               <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2">
                 {VEHICLE_TYPES.map((v) => (
                   <button key={v.id} type="button" onClick={() => setType(v.id)} aria-pressed={type === v.id}
-                    className={`text-left p-4 rounded-md border min-h-[72px] flex flex-col gap-1 ${type === v.id ? "border-ignition bg-ignition/10" : "border-line-2 hover:border-bone"}`}>
+                    className={`text-left p-4 rounded-md border min-h-[72px] flex flex-col gap-1.5 ${type === v.id ? "border-ignition bg-ignition/10" : "border-line-2 hover:border-bone"}`}>
                     <span className="font-semibold flex justify-between gap-2">{v.label}{type === v.id && <Check />}</span>
-                    <span className="text-xs text-muted">{v.examples}</span>
+                    <span className="text-sm text-chrome">{v.kinds}</span>
+                    <span className="text-xs text-muted leading-relaxed">{v.examples}</span>
                   </button>
                 ))}
               </div>
@@ -392,7 +395,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
               <button type="button" className="btn btn-primary w-full sm:w-auto" disabled={busy} onClick={submit}>
                 {busy ? "Booking you in…" : payOnline ? `Pay ${price(deposit)} deposit` : "Confirm booking"} {!busy && <Arrow />}
               </button>
-              <p className="text-xs text-muted">{payOnline ? `Secure card payment by Stripe. The balance of ${price(q.total - deposit)} is paid when the job is done.` : "Nothing to pay now. You pay on the day, once you’re happy with the result."}</p>
+              <p className="text-xs text-muted">{payOnline ? `Secure card payment by Stripe. The balance of ${price(q.total - deposit)} is paid when the job is done.` : `A ${price(deposit)} deposit secures your booking. We’ll message you straight after booking with how to pay it. The balance of ${price(q.total - deposit)} is paid on the day, once the job is done.`}</p>
             </>
           )}
 
