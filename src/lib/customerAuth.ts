@@ -9,9 +9,17 @@ const MAX_CODES_PER_HOUR = 5;
 const MAX_ATTEMPTS = 5;
 
 /** With no email service connected, the code is shown on screen so you can test. Never in production unless DEMO_LOGIN=1. */
+export function emailReady() {
+  return !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+}
+
 export function demoLoginAllowed() {
-  const emailReady = !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
-  return !emailReady && (process.env.NODE_ENV !== "production" || process.env.DEMO_LOGIN === "1");
+  return !emailReady() && (process.env.NODE_ENV !== "production" || process.env.DEMO_LOGIN === "1");
+}
+
+/** Sign-in codes go by email, so accounts open once email is connected (or in test mode). */
+export function accountsOpen() {
+  return emailReady() || demoLoginAllowed();
 }
 
 export function normaliseEmail(email: string) {

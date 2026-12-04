@@ -45,7 +45,7 @@ export function SiteHeader() {
 export function StickyBookBar() {
   return (
     <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-ink/95 backdrop-blur border-t border-line p-3 flex gap-2.5" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
-      <a href={whatsappLink("Hi 247 Detailing, I'd like to book a detail")} className="btn btn-outline flex-1 !px-3"><Chat /> WhatsApp</a>
+      <a href={whatsappLink("Hi 247 Detailing, I'd like to book a detail")} className="btn btn-outline flex-1 !px-3"><Chat /> {site.whatsapp ? "WhatsApp" : "Message us"}</a>
       <Link href="/book" className="btn btn-primary flex-[2]">Book now <Arrow /></Link>
     </div>
   );
