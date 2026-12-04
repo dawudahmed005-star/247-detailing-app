@@ -20,7 +20,7 @@ export default async function Areas() {
       <section className="wrap py-[clamp(40px,7vw,96px)] flex flex-col gap-4">
         <div className="label">Areas</div>
         <h1 className="display text-[clamp(38px,6vw,76px)] leading-[0.98]">We come to you.<br /><span className="text-ignition">From NW9 and beyond.</span></h1>
-        <p className="text-lg text-chrome max-w-2xl">Based in Colindale, NW9. There’s no travel charge within 30 miles. Further out, we still come for a small charge per mile. Check your postcode below to see your price.</p>
+        <p className="text-lg text-chrome max-w-2xl">Based in Colindale, NW9. There’s no travel charge within 20 miles. Further out, we still come for a small charge per mile. Check your postcode below to see your price.</p>
       </section>
       <section id="zone" className="wrap pb-[clamp(40px,6vw,72px)] scroll-mt-24">
         <ZoneMap services={services} />

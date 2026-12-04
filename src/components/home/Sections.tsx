@@ -192,7 +192,7 @@ export function AreasSection({ highlight }: { highlight?: string }) {
           <Link key={a.slug} href={`/areas/${a.slug}`} className={`px-4 py-2.5 rounded-full border text-[15px] whitespace-nowrap hover:border-bone ${highlight === a.slug ? "border-ignition text-ignition" : "border-line-2"}`}>{a.name}</Link>
         ))}
       </div>
-      <p className="text-[15px] text-muted">Based in Colindale, NW9. No travel charge within 30 miles; further out, we still come for a small mileage charge. <Link href="/areas#zone" className="underline">See our zone map</Link>.</p>
+      <p className="text-[15px] text-muted">Based in Colindale, NW9. No travel charge within 20 miles; further out, we still come for a small mileage charge. <Link href="/areas#zone" className="underline">See our zone map</Link>.</p>
     </section>
   );
 }
@@ -223,7 +223,7 @@ export const FAQ_ITEMS: [string, string][] = [
   ["How is the price worked out?", "By your car type and the package you choose, plus any extras. You see the full price, line by line, before you book. A 20 deposit secures your booking and comes off the total. The rest is paid on the day."],
   ["What are your hours?", "Standard hours are 7am to 7pm, every day. We’re also open 24/7 for out-of-hours and emergency call-outs: bookings starting between 7pm and 7am are charged at double rate. Longer jobs, like ceramic coating and paint correction, are daytime only."],
   ["Do you need water or power?", "No. We bring our own water and power, and rinse with purified spotless water so the car dries without water marks."],
-  ["Where do you cover?", "We’re based in Colindale, NW9. There’s no travel charge within 30 miles. Further out we still come, for 1 per mile beyond 30 miles. In central London the Congestion Charge (18) is added for jobs during charging hours."],
+  ["Where do you cover?", "We’re based in Colindale, NW9. There’s no travel charge within 20 miles. Further out we still come, for 1 per mile beyond 20 miles. In central London the Congestion Charge (18) is added for jobs during charging hours."],
   ["What if it rains?", "We work in the rain. If you’d prefer to move your booking, we’ll reschedule it free of charge."],
   ["Can I cancel or move my booking?", "Yes, free of charge up to 24 hours before your slot, from your account or by messaging us."],
 ];

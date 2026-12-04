@@ -10,7 +10,7 @@ export default function Terms() {
       <h2>Hours and out-of-hours call-outs</h2>
       <p>Our standard hours are 7am to 7pm, every day. Bookings that start between 7pm and 7am are out-of-hours call-outs and are charged at double the standard price for the package and extras. Ceramic coating, paint correction and other jobs longer than four hours can only be booked to start from 7am and finish by 7pm.</p>
       <h2>Travel and the Congestion Charge</h2>
-      <p>We are based in Colindale, NW9. There is no travel charge within 30 miles. Beyond 30 miles, travel is charged per mile for the distance over 30 miles, as shown when you book. For addresses inside the central London Congestion Charge zone, the daily charge is added to jobs that take place during charging hours.</p>
+      <p>We are based in Colindale, NW9. There is no travel charge within 20 miles. Beyond 20 miles, travel is charged per mile for the distance over 20 miles, as shown when you book. For addresses inside the central London Congestion Charge zone, the daily charge is added to jobs that take place during charging hours.</p>
       <h2>Payment</h2>
       <p>A deposit of £20 secures your booking and comes off your total. The balance is paid on the day once the work is finished.</p>
       <h2>Changes and cancellations</h2>

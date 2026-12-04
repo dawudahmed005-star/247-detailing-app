@@ -13,7 +13,8 @@ export function outward(pc: string) {
 }
 
 // London and nearby postcode areas we cover. Edit to change the service area.
-const COVERED_AREAS = ["E", "EC", "N", "NW", "SE", "SW", "W", "WC", "UB", "HA", "TW", "KT", "SM", "CR", "BR", "EN", "IG", "RM", "DA", "WD", "SL"];
+// Postcode areas mostly within 20 miles of Colindale (used only if the distance lookup is down).
+const COVERED_AREAS = ["E", "EC", "N", "NW", "SE", "SW", "W", "WC", "UB", "HA", "TW", "EN", "WD"];
 
 export function isCovered(pc: string): boolean {
   const area = outward(pc).match(/^[A-Z]+/)?.[0] ?? "";

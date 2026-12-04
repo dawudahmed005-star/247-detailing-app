@@ -85,7 +85,7 @@ export function fitsStandardHours(start: Date, totalMinutes: number) {
 // ── Travel ─────────────────────────────────────────────────────────────
 export const BASE = { label: "Colindale, NW9", lat: 51.5953, lng: -0.2499 };
 /** No travel charge within this many miles of the base. */
-export const FREE_MILES = 30;
+export const FREE_MILES = 20;
 /** Charge per mile beyond FREE_MILES (pence), counted one way. */
 export const PER_MILE = 100;
 /** Beyond this, we quote by hand. */

@@ -65,7 +65,7 @@ export function Packages({ services, addons }: { services: Service[]; addons: Ad
           </div>
         </div>
       )}
-      <p className="text-sm text-muted">Standard hours 7am to 7pm. Out-of-hours call-outs (7pm to 7am) are charged at double rate. Travel beyond 30 miles of Colindale and the Congestion Charge are added where they apply.</p>
+      <p className="text-sm text-muted">Standard hours 7am to 7pm. Out-of-hours call-outs (7pm to 7am) are charged at double rate. Travel beyond 20 miles of Colindale and the Congestion Charge are added where they apply.</p>
     </div>
   );
 }

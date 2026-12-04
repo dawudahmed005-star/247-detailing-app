@@ -12,7 +12,7 @@ const ORIGIN = "Colindale, London NW9";
 const pxPerMile = (z: number) => (MILE * 2 ** z * 256) / (40075016.686 * Math.cos((BASE.lat * Math.PI) / 180));
 const embed = (q: string) => `https://maps.google.com/maps?${q}&hl=en&output=embed`;
 
-/** Google map of our free zone (30 miles from Colindale) with a postcode checker that shows the route and prices travel and a package. */
+/** Google map of our free zone (20 miles from Colindale) with a postcode checker that shows the route and prices travel and a package. */
 export function ZoneMap({ services }: { services: Service[] }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
@@ -31,9 +31,9 @@ export function ZoneMap({ services }: { services: Service[] }) {
     return () => ro.disconnect();
   }, []);
 
-  // Zoom so the whole 30-mile circle fits: 9 on wider screens, 8 on phones.
-  const z = w >= 560 ? 9 : 8;
-  const r30 = FREE_MILES * pxPerMile(z);
+  // Zoom so the whole free-zone circle fits: 9 on most screens, 8 on very narrow ones.
+  const z = w >= 340 ? 9 : 8;
+  const rFree = FREE_MILES * pxPerMile(z);
   const r60 = MAX_MILES * pxPerMile(z);
   const zoneSrc = embed(`q=${encodeURIComponent(ORIGIN)}&ll=${BASE.lat},${BASE.lng}&z=${z}`);
   const routeSrc = res ? embed(`saddr=${encodeURIComponent(ORIGIN)}&daddr=${encodeURIComponent(res.postcode)}`) : "";
@@ -72,7 +72,7 @@ export function ZoneMap({ services }: { services: Service[] }) {
               <div className="absolute inset-0" aria-hidden="true" />
               <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
                 <circle cx="50%" cy="50%" r={r60} fill="rgba(255,77,23,0.04)" stroke="#FF4D17" strokeWidth="1.5" strokeDasharray="5 7" />
-                <circle cx="50%" cy="50%" r={r30} fill="rgba(255,77,23,0.14)" stroke="#FF4D17" strokeWidth="2.5" />
+                <circle cx="50%" cy="50%" r={rFree} fill="rgba(255,77,23,0.14)" stroke="#FF4D17" strokeWidth="2.5" />
               </svg>
               <a href={openLink} target="_blank" rel="noopener" className="absolute right-3 bottom-3 btn btn-outline !min-h-[40px] !px-3 text-xs bg-ink/90">Open in Google Maps ↗</a>
             </>

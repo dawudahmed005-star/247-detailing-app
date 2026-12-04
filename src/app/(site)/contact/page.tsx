@@ -30,7 +30,7 @@ export default function Contact() {
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Hours</span><b className="text-lg">7am to 7pm, every day</b><span className="text-muted text-[15px]">Out-of-hours and emergency call-outs 24/7, from 7pm to 7am at double rate.</span></div>
-        <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Based in</span><b className="text-lg">Colindale, NW9</b><span className="text-muted text-[15px]">Fully mobile across North West London and beyond. No travel charge within 30 miles. <Link href="/areas#zone" className="text-ignition">See our zone</Link></span></div>
+        <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Based in</span><b className="text-lg">Colindale, NW9</b><span className="text-muted text-[15px]">Fully mobile across North West London and beyond. No travel charge within 20 miles. <Link href="/areas#zone" className="text-ignition">See our zone</Link></span></div>
         {site.phone
           ? <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Phone</span><a href={`tel:${site.phone.replace(/\s/g, "")}`} className="text-lg font-bold hover:text-ignition">{site.phone}</a><span className="text-muted text-[15px]">Call or text.</span></div>
           : <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Business and fleet</span><b className="text-lg">Regular work</b><span className="text-muted text-[15px]">Office car parks, dealerships and company cars. <Link href="/services/fleet-and-commercial" className="text-ignition">Fleet and commercial</Link></span></div>}
