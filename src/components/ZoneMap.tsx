@@ -71,8 +71,8 @@ export function ZoneMap({ services }: { services: Service[] }) {
               {/* The zone rings sit on top of the map, so the map is fixed in place here. */}
               <div className="absolute inset-0" aria-hidden="true" />
               <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                <circle cx="50%" cy="50%" r={r60} fill="rgba(255,77,23,0.04)" stroke="#FF4D17" strokeWidth="1.5" strokeDasharray="5 7" />
-                <circle cx="50%" cy="50%" r={rFree} fill="rgba(255,77,23,0.14)" stroke="#FF4D17" strokeWidth="2.5" />
+                <circle cx="50%" cy="50%" r={r60} fill="rgba(201,162,74,0.04)" stroke="#C9A24A" strokeWidth="1.5" strokeDasharray="5 7" />
+                <circle cx="50%" cy="50%" r={rFree} fill="rgba(201,162,74,0.14)" stroke="#C9A24A" strokeWidth="2.5" />
               </svg>
               <a href={openLink} target="_blank" rel="noopener" className="absolute right-3 bottom-3 btn btn-outline !min-h-[40px] !px-3 text-xs bg-ink/90">Open in Google Maps ↗</a>
             </>

@@ -1,37 +1,43 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/archivo/wdth-italic.css";
-@import "@fontsource-variable/inter";
-@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/kanit/latin-600-italic.css";
+@import "@fontsource/kanit/latin-700-italic.css";
+@import "@fontsource/kanit/latin-800-italic.css";
+@import "@fontsource/kanit/latin-600.css";
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow/latin-700.css";
 
 @theme {
-  --color-ink: #0b0b0c;
-  --color-panel: #141416;
-  --color-graphite: #1c1d20;
-  --color-line: #26272b;
-  --color-line-2: #3a3b40;
-  --color-bone: #f2f1ee;
-  --color-chrome: #c9ccd1;
-  --color-muted: #9a9da3;
-  --color-dim: #8a8d93;
-  --color-ignition: #ff4d17;
-  --color-ignition-dark: #c2370a;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-display: "Archivo Variable", system-ui, sans-serif;
+  /* Black and gold */
+  --color-ink: #070707;
+  --color-panel: #121212;
+  --color-graphite: #1a1a1a;
+  --color-line: #262626;
+  --color-line-2: #3a3a3a;
+  --color-bone: #f6f4ef;
+  --color-chrome: #d2d0cb;
+  --color-muted: #a3a19c;
+  --color-dim: #8f8d88;
+  --color-ignition: #c9a24a;
+  --color-ignition-dark: #a8862a;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-mono: "Barlow", system-ui, sans-serif;
+  --font-display: "Kanit", system-ui, sans-serif;
 }
 
 html { scroll-behavior: smooth; }
 body { background: var(--color-ink); color: var(--color-bone); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 @layer components {
-.display { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; font-style: italic; letter-spacing: -0.005em; }
-.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-ignition); }
+.display { font-family: var(--font-display); font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 0.005em; line-height: 1.02; }
+.label { font-family: var(--font-sans); font-weight: 700; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-ignition); }
+.font-mono { font-variant-numeric: tabular-nums; font-weight: 600; }
 .wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding-left: clamp(20px, 4vw, 48px); padding-right: clamp(20px, 4vw, 48px); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 4px; font-weight: 600; font-size: 16px; transition: background .15s, border-color .15s, color .15s; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 6px; font-weight: 700; font-size: 16px; letter-spacing: 0.02em; transition: background .15s, border-color .15s, color .15s; cursor: pointer; }
 .btn-primary { background: var(--color-ignition); color: var(--color-ink); }
-.btn-primary:hover { background: #ff6a3d; }
+.btn-primary:hover { background: #d9b45a; }
 .btn-outline { border: 1px solid var(--color-line-2); color: var(--color-bone); }
 .btn-outline:hover { border-color: var(--color-bone); }
 .btn-dark { background: var(--color-ink); color: var(--color-bone); }

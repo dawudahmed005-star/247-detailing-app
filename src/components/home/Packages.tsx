@@ -17,11 +17,14 @@ export function Packages({ services, addons }: { services: Service[]; addons: Ad
   const groups: [string, Service[]][] = [["Valeting", services.filter((s) => s.category !== "detail")], ["Detailing and protection", services.filter((s) => s.category === "detail")]];
   return (
     <div className="flex flex-col gap-8">
-      <label className="field max-w-md">Your car type
-        <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
-          {VEHICLE_TYPES.map((v) => <option key={v.id} value={v.id}>{v.label}: {v.kinds.toLowerCase()}</option>)}
-        </select>
-      </label>
+      <div className="flex flex-col gap-2 max-w-md">
+        <label className="field">Your car size
+          <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
+            {VEHICLE_TYPES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+          </select>
+        </label>
+        <p className="text-sm text-muted">{VEHICLE_TYPES.find((v) => v.id === type)?.kinds}. <a href="/compare#sizes" className="underline text-chrome">Which size is my car?</a></p>
+      </div>
       {groups.map(([title, list]) => list.length > 0 && (
         <div key={title} className="flex flex-col gap-4">
           <h3 className="label">{title}</h3>

@@ -15,7 +15,7 @@ export default async function Enquiries() {
       <div className="flex flex-col gap-4">
         {rows.length === 0 && <div className="card p-6 text-[#6B6D72]">No enquiries yet.</div>}
         {rows.map((e) => (
-          <div key={e.id} className={`card p-5 flex flex-col gap-3 ${e.status === "new" ? "!border-[#E8400C]" : ""}`}>
+          <div key={e.id} className={`card p-5 flex flex-col gap-3 ${e.status === "new" ? "!border-[#A8862A]" : ""}`}>
             <div className="flex flex-wrap justify-between gap-3">
               <div><div className="font-semibold">{e.name} <span className="font-normal text-[#6B6D72]">· {fmt.day(e.createdAt)} {fmt.time(e.createdAt)}</span></div>
                 <div className="text-sm">{[e.phone, e.email, e.postcode].filter(Boolean).join(" · ")}</div>

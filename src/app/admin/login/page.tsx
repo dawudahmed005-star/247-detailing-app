@@ -11,7 +11,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   if (!isSet) return (
     <div className="admin flex items-center justify-center px-6">
       <form action={adminSetup} className="card p-8 w-full max-w-md flex flex-col gap-5">
-        <Logo width={120} light="#141416" accent="#E8400C" />
+        <Logo width={120} light="#141416" accent="#A8862A" />
         <h1 className="text-2xl font-semibold">Welcome. Choose your back-office password.</h1>
         <p className="text-[15px] text-[#55575d]">This is the only time you’ll see this screen. Use at least 10 characters, and keep it somewhere safe.</p>
         <label className="field">New password<input className="input" type="password" name="password" required minLength={10} autoFocus autoComplete="new-password" /></label>
@@ -25,7 +25,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   return (
     <div className="admin flex items-center justify-center px-6">
       <form action={adminLogin} className="card p-8 w-full max-w-sm flex flex-col gap-5">
-        <Logo width={120} light="#141416" accent="#E8400C" />
+        <Logo width={120} light="#141416" accent="#A8862A" />
         <h1 className="text-2xl font-semibold">Back office</h1>
         <label className="field">Password<input className="input" type="password" name="password" required autoFocus autoComplete="current-password" /></label>
         {error && <p className="text-sm text-[#C2370A]">Wrong password.</p>}

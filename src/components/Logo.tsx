@@ -1,21 +1,13 @@
-import { useId } from "react";
+// The 247 logo: "24" in white and "7" in gold, from Kanit Extra Bold Italic outlines (no font needed).
+const P2 = "M-36 0 -16 -96Q23 -146 69.5 -186.5Q116 -227 173 -270Q219 -304 248 -327Q277 -350 293 -369.5Q309 -389 314 -412Q316 -422 316 -427Q316 -449 299.5 -460Q283 -471 246 -471Q203 -471 159 -461Q115 -451 76 -435L114 -616Q160 -633 220 -643.5Q280 -654 341 -654Q439 -654 492.5 -609Q546 -564 546 -491Q546 -480 544.5 -468.5Q543 -457 541 -445Q532 -402 515.5 -370.5Q499 -339 472 -312.5Q445 -286 404 -255Q373 -233 341 -209Q309 -185 290 -164H486L452 0Z";
+const P4 = "M755 0 779 -114H496L525 -252L921 -644H1106L1031 -287H1087L1050 -114H994L970 0ZM738 -278H853L881 -412Z";
+const P7 = "M1071 0 1376 -480H1138L1172 -644H1653L1628 -523L1295 0Z";
 
-const P2 = "M2 0 10 -49Q18 -100 51.5 -142.0Q85 -184 134.5 -219.5Q184 -255 240.5 -285.5Q297 -316 352.5 -343.0Q408 -370 453.5 -395.5Q499 -421 526.5 -446.0Q554 -471 554 -498Q554 -524 529.5 -540.0Q505 -556 446 -556Q407 -556 377.5 -544.0Q348 -532 330.0 -511.5Q312 -491 307 -465L303 -445H82Q89 -502 116.0 -549.0Q143 -596 191.5 -630.0Q240 -664 310.5 -682.0Q381 -700 475 -700Q575 -700 646.0 -680.0Q717 -660 755.5 -620.0Q794 -580 794 -521Q794 -483 778.5 -450.0Q763 -417 736.0 -388.0Q709 -359 674.0 -333.5Q639 -308 599.5 -286.0Q560 -264 520.0 -245.5Q480 -227 443 -211Q421 -202 401.5 -193.5Q382 -185 365 -177H744L713 0Z";
-const P4 = "M1207 0 1231 -137H811L838 -298Q888 -345 944.0 -409.5Q1000 -474 1054.0 -549.0Q1108 -624 1149 -700H1389Q1378 -668 1349.0 -626.0Q1320 -584 1280.0 -537.5Q1240 -491 1194.5 -445.5Q1149 -400 1104.0 -360.5Q1059 -321 1020 -292H1258L1283 -430Q1302 -448 1325.5 -474.0Q1349 -500 1372.0 -529.0Q1395 -558 1414.5 -585.5Q1434 -613 1446 -634H1545L1484 -292H1610L1583 -137H1457L1433 0Z";
-const P7 = "M1753 0Q1765 -71 1796.5 -139.5Q1828 -208 1875.0 -272.5Q1922 -337 1981.0 -397.0Q2040 -457 2107 -512H1688L1719 -688H2444L2427 -593Q2372 -546 2318.5 -496.5Q2265 -447 2217.0 -395.5Q2169 -344 2130.0 -289.5Q2091 -235 2064.5 -177.5Q2038 -120 2027 -59Q2025 -44 2022.0 -29.5Q2019 -15 2017 0Z";
-
-/** The 247 mark: white 2 and slanted stroke of the 4, orange upright of the 4 and the 7. */
-export function Logo({ width = 120, light = "#F2F1EE", accent = "#FF4D17", title = "247 Detailing" }: { width?: number | string; light?: string; accent?: string; title?: string | null }) {
-  const id = useId().replace(/:/g, "");
+export function Logo({ width = 120, light = "#F6F4EF", accent = "#C9A24A", title = "247 Detailing" }: { width?: number | string; light?: string; accent?: string; title?: string | null }) {
   return (
-    <svg viewBox="-10 -720 2470 740" width={width} style={{ display: "block", height: "auto" }} role={title ? "img" : undefined} aria-label={title ?? undefined} aria-hidden={title ? undefined : true}>
-      <defs>
-        <clipPath id={`w${id}`}><polygon points="709,100 1186.5,100 1279,-430 1354,-575 1424,-645 1459,-800 709,-800" /></clipPath>
-        <clipPath id={`o${id}`}><polygon points="1184.5,100 2600,100 2600,-800 1457,-800 1422,-645 1352,-575 1277,-430" /></clipPath>
-      </defs>
+    <svg viewBox="-40 -664 1700 674" width={width} style={{ display: "block", height: "auto" }} role={title ? "img" : undefined} aria-label={title ?? undefined} aria-hidden={title ? undefined : true}>
       <path d={P2} fill={light} />
-      <path d={P4} fill={accent} clipPath={`url(#o${id})`} />
-      <path d={P4} fill={light} clipPath={`url(#w${id})`} />
+      <path d={P4} fill={light} />
       <path d={P7} fill={accent} />
     </svg>
   );

@@ -21,7 +21,7 @@ export default function About() {
       <section className="wrap py-[clamp(40px,7vw,96px)] grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-end">
         <div className="flex flex-col gap-4">
           <div className="label">About us</div>
-          <h1 className="display text-[clamp(38px,6vw,76px)] leading-[0.98]">Showroom finish.<br /><span className="text-ignition">Any hour.</span></h1>
+          <h1 className="display text-[clamp(38px,6vw,76px)] leading-[0.98]">Showroom shine.<br /><span className="text-ignition">On your driveway.</span></h1>
         </div>
         <p className="text-lg text-chrome">247 Detailing is a mobile valeting and detailing business based in Colindale, NW9. We look after everything from family hatchbacks to supercars across North West London and the surrounding areas, with standard hours of 7am to 7pm and out-of-hours call-outs 24/7.</p>
       </section>

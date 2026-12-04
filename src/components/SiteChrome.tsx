@@ -23,15 +23,15 @@ export function SiteHeader() {
       <div className="wrap flex items-center justify-between gap-x-6 py-4">
         <Link href="/" className="flex items-center gap-3.5" aria-label="247 Detailing home">
           <Logo width={96} title={null} />
-          <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.5em] text-chrome">DETAILING</span>
+          <span className="hidden sm:inline text-[12px] font-bold tracking-[0.42em] text-chrome border-l-2 border-ignition pl-3">DETAILING</span>
         </Link>
         <nav aria-label="Main" className="hidden xl:flex gap-x-6 text-[15px] font-medium">
           <Link href="/services" className="hover:text-ignition">Services</Link>
           <Link href="/#memberships" className="hover:text-ignition">Memberships</Link>
           <Link href="/compare" className="hover:text-ignition">Prices</Link>
+          <Link href="/#gallery" className="hover:text-ignition">Our work</Link>
           <Link href="/areas" className="hover:text-ignition">Areas</Link>
           <Link href="/blog" className="hover:text-ignition">Guides</Link>
-          <Link href="/about" className="hover:text-ignition">About</Link>
           <Link href="/account" className="hover:text-ignition">My bookings</Link>
         </nav>
         <div className="flex items-center gap-2">
@@ -71,7 +71,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3.5">
           <Logo width={140} title="247 Detailing" />
           <span className="text-[11px] font-semibold tracking-[0.5em] text-chrome">DETAILING</span>
-          <p className="text-sm text-muted max-w-xs">Showroom finish. Any hour. Mobile detailing across London, open 24/7.</p>
+          <p className="text-sm text-muted max-w-xs">Showroom shine on your driveway. Mobile valeting and detailing from Colindale, NW9, with call-outs 24/7.</p>
         </div>
         <div className="flex flex-col gap-2.5 text-[15px]">
           <div className="label !text-muted mb-1">Company</div>

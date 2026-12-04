@@ -4,30 +4,37 @@ import { getDb, schema } from "@/lib/db";
 import { PLANS, price } from "@/lib/pricing";
 import { AREAS } from "@/lib/areas";
 import { site, whatsappLink } from "@/lib/site";
-import { Logo } from "../Logo";
+import { Photo } from "../Photo";
+import type { PhotoName } from "@/lib/photos";
 import { Arrow, Check } from "../icons";
 import { Packages } from "./Packages";
 
 const MAKES = ["Hatchbacks", "Saloons", "Estates", "SUVs", "4×4s", "MPVs", "Vans", "Coupés", "3M", "Meguiar’s", "Koch-Chemie", "Bilt Hamber", "Autoglym", "Spotless water"];
 
-export function Hero({ kicker, title, accent, intro, bookHref = "/book", bookLabel = "Book a detail", secondaryHref = "/#services", secondaryLabel = "See prices" }: { kicker: string; title: string; accent: string; intro: string; bookHref?: string; bookLabel?: string; secondaryHref?: string; secondaryLabel?: string }) {
+const HERO_PHOTOS: PhotoName[] = ["f8", "rrs-red-front", "bentley-black", "purosangue", "c63-black", "e63-after", "bentley-blue"];
+
+export function Hero({ kicker, title, accent, intro, bookHref = "/book", bookLabel = "Book online", secondaryHref = "/#services", secondaryLabel = "See prices", image }: { kicker: string; title: string; accent: string; intro: string; bookHref?: string; bookLabel?: string; secondaryHref?: string; secondaryLabel?: string; image?: PhotoName }) {
+  const pic = image ?? HERO_PHOTOS[[...title].reduce((n, c) => n + c.charCodeAt(0), 0) % HERO_PHOTOS.length];
   return (
-    <section className="wrap flex flex-wrap items-center gap-12 pt-[clamp(48px,8vw,110px)] pb-[clamp(48px,7vw,96px)]">
-      <div className="flex-[999_1_520px] min-w-0 flex flex-col gap-6">
-        <div className="label">{kicker}</div>
-        <h1 className="display font-black text-[clamp(46px,7.2vw,108px)] leading-[0.94]">{title}<br /><span className="text-ignition">{accent}</span></h1>
-        <p className="max-w-[560px] text-[clamp(17px,1.5vw,20px)] leading-relaxed text-chrome">{intro}</p>
-        <div className="flex flex-wrap gap-3.5">
-          <Link href={bookHref} className="btn btn-primary">{bookLabel} <Arrow /></Link>
-          <Link href={secondaryHref} className="btn btn-outline">{secondaryLabel}</Link>
+    <section className="bg-ink">
+      <div className="grid lg:grid-cols-2">
+        <div className="relative order-first lg:order-last min-h-[300px] sm:min-h-[420px] lg:min-h-[640px] overflow-hidden lg:border-l-[6px] lg:border-ignition">
+          <Photo name={pic} priority sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 w-full h-full object-cover" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent lg:hidden" />
         </div>
-      </div>
-      <div className="hidden lg:flex flex-[1_1_360px] min-w-0 relative aspect-square max-h-[500px] card !rounded-lg overflow-hidden flex-col items-center justify-center gap-5">
-        <div aria-hidden className="sweep absolute inset-y-0 left-0 w-[22%] bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
-        <div className="w-[74%] max-w-[380px]"><Logo width="100%" /></div>
-        <div className="text-[13px] font-medium tracking-[0.7em] pl-[0.7em] text-chrome">DETAILING</div>
-        <div className="absolute left-5 bottom-5 flex items-center gap-2.5 px-3.5 py-2.5 bg-ink border border-line rounded-full text-[13px] text-chrome">
-          <span className="pulse-dot w-2 h-2 rounded-full bg-[#3DDC84]" />Booking open 24/7
+        <div className="flex flex-col justify-center gap-6 px-[clamp(20px,5vw,72px)] pt-8 pb-[clamp(48px,7vw,96px)] lg:py-[clamp(56px,6vw,96px)]">
+          <div className="label">{kicker}</div>
+          <h1 className="display text-[clamp(44px,6vw,92px)] leading-[0.98]">{title}<br /><span className="text-ignition">{accent}</span></h1>
+          <p className="max-w-[560px] text-[clamp(17px,1.5vw,20px)] leading-relaxed text-chrome">{intro}</p>
+          <div className="flex flex-wrap gap-3.5">
+            <Link href={bookHref} className="btn btn-primary">{bookLabel} <Arrow /></Link>
+            <Link href={secondaryHref} className="btn btn-outline">{secondaryLabel}</Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 max-w-[520px] text-[15px] font-semibold">
+            {["Fully mobile", "Spotless purified water", "20 deposit to book", "Call-outs 24/7"].map((t) => (
+              <li key={t} className="flex items-center gap-2.5"><span className="text-ignition"><Check /></span>{t}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -36,7 +43,7 @@ export function Hero({ kicker, title, accent, intro, bookHref = "/book", bookLab
 
 export function MakesStrip() {
   const row = MAKES.map((m) => (
-    <span key={m} className="flex items-center gap-7"><span className="display text-[22px] text-[#55575d] whitespace-nowrap">{m}</span><span className="text-ignition" aria-hidden>/</span></span>
+    <span key={m} className="flex items-center gap-7"><span className="display text-[22px] text-[#6b6964] whitespace-nowrap">{m}</span><span className="text-ignition" aria-hidden>/</span></span>
   ));
   return (
     <div className="border-y border-graphite py-5 overflow-hidden" aria-label={`Cars we look after include ${MAKES.join(", ")}`}>

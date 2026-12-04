@@ -79,7 +79,7 @@ export function JobCard({ job }: { job: DJob }) {
       {job.status === "in_progress" && (
         <div className="flex flex-col gap-3">
           <label className="field">Notes for the customer record<textarea className="input" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Products used, paint condition, anything to check next time" /></label>
-          <label className="flex gap-3 items-center text-[15px]"><input type="checkbox" className="w-6 h-6 accent-[#FF4D17]" checked={paid} onChange={(e) => setPaid(e.target.checked)} />Balance of {job.balance} collected</label>
+          <label className="flex gap-3 items-center text-[15px]"><input type="checkbox" className="w-6 h-6 accent-[#C9A24A]" checked={paid} onChange={(e) => setPaid(e.target.checked)} />Balance of {job.balance} collected</label>
           <button disabled={busy} onClick={() => status("completed", { completionNotes: notes, balancePaid: paid })} className="btn btn-primary !min-h-[60px] text-lg">Job done</button>
         </div>
       )}

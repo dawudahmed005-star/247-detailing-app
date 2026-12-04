@@ -384,7 +384,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
                 <label className="field">Mobile<input className="input" type="tel" value={you.phone} onChange={(e) => setYou({ ...you, phone: e.target.value })} autoComplete="tel" placeholder="07…" /></label>
               </div>
               <label className="flex gap-3 text-sm text-chrome items-start">
-                <input type="checkbox" className="mt-0.5 w-5 h-5 accent-[#FF4D17] shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                <input type="checkbox" className="mt-0.5 w-5 h-5 accent-[#C9A24A] shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
                 <span>I agree to the <Link href="/terms" className="underline" target="_blank">booking terms</Link>. Free changes up to 24 hours before. We work in the rain, or you can move your booking free of charge.</span>
               </label>
             </>
@@ -448,7 +448,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
               const on = addonIds.includes(a.id);
               return (
                 <label key={a.id} className={`flex gap-3 p-3.5 rounded-md border cursor-pointer ${on ? "border-ignition bg-ignition/10" : "border-line-2 hover:border-bone"}`}>
-                  <input type="checkbox" className="mt-1 accent-[#FF4D17] w-5 h-5 shrink-0" checked={on} onChange={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])} />
+                  <input type="checkbox" className="mt-1 accent-[#C9A24A] w-5 h-5 shrink-0" checked={on} onChange={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])} />
                   <span className="flex flex-col gap-0.5 flex-1 min-w-0"><span className="font-semibold text-[15px]">{a.name}</span><span className="text-xs text-muted">{a.description}</span></span>
                   <span className="font-mono text-ignition shrink-0">+{price(a.price)}</span>
                 </label>

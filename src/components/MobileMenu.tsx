@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const LINKS: [string, string][] = [
-  ["/book", "Book now"], ["/services", "All services"], ["/compare", "Prices"], ["/#memberships", "Memberships"], ["/areas", "Areas"],
+  ["/book", "Book now"], ["/services", "All services"], ["/compare", "Prices"], ["/#gallery", "Our work"], ["/#memberships", "Memberships"], ["/areas", "Areas"],
   ["/blog", "Guides"], ["/about", "About"], ["/contact", "Contact"], ["/quote", "Photo quote"], ["/account", "My bookings"],
 ];
 

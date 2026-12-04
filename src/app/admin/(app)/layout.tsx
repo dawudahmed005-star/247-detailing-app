@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
   return (
     <div className="admin flex flex-wrap">
-      <aside className="w-full md:w-60 md:min-h-screen bg-[#0B0B0C] text-[#F2F1EE] p-5 flex md:flex-col gap-5 md:sticky md:top-0 md:h-screen overflow-x-auto">
+      <aside className="w-full md:w-60 md:min-h-screen bg-[#070707] text-[#F2F1EE] p-5 flex md:flex-col gap-5 md:sticky md:top-0 md:h-screen overflow-x-auto">
         <Link href="/admin" className="flex items-center gap-2.5 shrink-0"><Logo width={72} title={null} /><span className="text-[10px] tracking-[0.4em] text-[#C9CCD1]">OFFICE</span></Link>
         <nav className="flex md:flex-col gap-1 text-[15px]">
           {NAV.map(([h, l]) => <Link key={h} href={h} className="px-3 py-2 rounded hover:bg-white/10 whitespace-nowrap">{l}</Link>)}
