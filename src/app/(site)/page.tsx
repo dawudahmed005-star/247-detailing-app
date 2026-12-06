@@ -1,5 +1,5 @@
 import { GoldStrip, BeforeAfter, Gallery } from "@/components/home/Work";
-import { AreasSection, DetailersSection, FaqSection, FinalCta, Hero, HowItWorks, JsonLd, MakesStrip, MembershipsSection, ServicesSection, TrackingSection, TrustSection } from "@/components/home/Sections";
+import { AreasSection, FaqSection, FinalCta, Hero, HowItWorks, JsonLd, MakesStrip, MembershipsSection, ServicesSection, TrackingSection, TrustSection } from "@/components/home/Sections";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,6 @@ export default function Home() {
       <Gallery />
       <HowItWorks />
       <TrackingSection />
-      <DetailersSection />
       <MembershipsSection />
       <AreasSection />
       <TrustSection />

@@ -24,7 +24,7 @@ function NextCard({ b }: { b: AccountBooking }) {
       <h2 className="display text-[clamp(26px,3.4vw,40px)] leading-[1.05]">{today ? "Today" : fmt.day(b.startsAt)}, {fmt.time(b.startsAt)}</h2>
       <p className="text-chrome text-lg">{b.service}{b.addons.length > 0 && ` + ${b.addons.map((a) => a.name).join(", ")}`} · {b.car}</p>
       <dl className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-1.5 text-[15px]">
-        <dt className="text-muted">Detailer</dt><dd>{b.detailer ?? "We’ll confirm"}</dd>
+        
         <dt className="text-muted">Where</dt><dd>{b.address}, {b.postcode}</dd>
         <dt className="text-muted">To pay</dt><dd>{b.balancePaid ? "Paid in full" : `${price(b.priceTotal - b.depositAmount)} on the day (deposit ${price(b.depositAmount)} ${b.depositPaid ? "paid" : "due"})`}</dd>
         <dt className="text-muted">Reference</dt><dd className="font-mono">{b.code}</dd>

@@ -54,7 +54,6 @@ export async function createBooking(input: BookingInput) {
   if (!pc) throw new BookingError("Enter a valid UK postcode.");
   const cov = await coverage(pc);
   if (cov.zone === "quote") throw new BookingError("That address is further than we book online. Send us a quote request and we’ll price the travel for you.");
-  if (!input.address?.trim()) throw new BookingError("Add the address or where the car is parked.");
 
   const [svc] = await db.select().from(schema.services).where(and(eq(schema.services.id, input.serviceId), eq(schema.services.active, true)));
   if (!svc) throw new BookingError("Choose a package.");
@@ -70,7 +69,7 @@ export async function createBooking(input: BookingInput) {
       : `${svc.name} needs to finish by 7pm. Please pick an earlier start.`);
 
   const free = await freeDetailers(start, end);
-  const detailer = input.detailerId ? free.find((d) => d.id === input.detailerId) : free[0];
+  const detailer = free[0];
   if (!detailer) throw new BookingError("Sorry, that slot has just been taken. Please pick another time.");
 
   const q = quote({ service: svc, typeId: type.id, addons: ads, start, durationMins: duration, miles: cov.miles, congestionZone: cov.congestion });
@@ -82,7 +81,7 @@ export async function createBooking(input: BookingInput) {
   const code = bookingCode();
   const [b] = await db.insert(schema.bookings).values({
     code, customerId, vehicleId: veh.id, serviceId: svc.id, detailerId: detailer.id, startsAt: start, endsAt: end,
-    address: input.address.trim(), postcode: pc, lat: cov.lat, lng: cov.lng, parkingNotes: input.parkingNotes?.trim() || null,
+    address: input.address?.trim() || "Address to confirm", postcode: pc, lat: cov.lat, lng: cov.lng, parkingNotes: input.parkingNotes?.trim() || null,
     addons: ads.map((a) => ({ id: a.id, name: a.name, price: a.price })), priceTotal: total, depositAmount: deposit,
     vehicleType: type.id, breakdown: q.lines,
   }).returning();

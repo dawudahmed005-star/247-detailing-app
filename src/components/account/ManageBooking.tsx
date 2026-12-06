@@ -56,12 +56,12 @@ export function ManageBooking(p: { code: string; canMove: boolean; free: boolean
 
       {mode === "move" && (
         <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Detailer">
+          {p.detailers.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label="Detailer">
             {[{ id: 0, name: "Any detailer" }, ...p.detailers].map((d) => (
               <button key={d.id} type="button" aria-pressed={(det ?? 0) === d.id} onClick={() => setDet(d.id || null)}
                 className={`px-4 min-h-[44px] rounded-full border text-[15px] ${(det ?? 0) === d.id ? "bg-bone text-ink border-bone" : "border-line-2"}`}>{d.name}</button>
             ))}
-          </div>
+          </div>}
           <div className="flex gap-2 overflow-x-auto pb-1 snap-x" role="group" aria-label="Day">
             {days.map((d, i) => (
               <button key={d} type="button" aria-pressed={date === d} onClick={() => setDate(d)}

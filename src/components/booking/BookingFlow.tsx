@@ -84,7 +84,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
   const [pcError, setPcError] = useState("");
   const [address, setAddress] = useState(prefill?.address ?? "");
   const [parking, setParking] = useState(prefill?.parking ?? "");
-  const [detailerId, setDetailerId] = useState<number | null>(prefill?.detailerId ?? null);
+  const [detailerId] = useState<number | null>(null); // one detailer: always first available
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -166,13 +166,12 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
   const canNext = [
     !!type && car.make.trim() && car.model.trim(),
     !!service,
-    !!pc && pc.zone !== "quote" && address.trim().length > 3,
+    !!pc && pc.zone !== "quote",
     !!slot,
     you.name.trim() && /^\S+@\S+\.\S+$/.test(you.email) && you.phone.replace(/\D/g, "").length >= 10 && agree,
     true,
   ][step];
 
-  const chosenDetailer = catalog.detailers.find((d) => d.id === (detailerId ?? slot?.detailerIds[0]));
   const t = vehicleType(type);
   const daySlots = slots?.filter((s) => !s.outOfHours) ?? [];
   const nightText = () => {
@@ -315,7 +314,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
                     {pc.congestion && <span className="text-chrome">This address is in or near the Congestion Charge zone. {price(CONGESTION_CHARGE)} is added for jobs during charging hours (7am–6pm weekdays, 12pm–6pm weekends).</span>}
                     <Link href="/areas#zone" className="text-xs underline text-muted self-start" target="_blank">See our zone map</Link>
                   </div>
-                  <label className="field">Address or where it’s parked<input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House number and street, or car park name" autoComplete="street-address" /></label>
+                  <label className="field">House number or address<input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="e.g. 12, or 12 Station Road" autoComplete="street-address" /><span className="text-xs text-muted font-normal">Just the house number is fine. If the car is somewhere else, like a car park, tell us where.</span></label>
                   <label className="field">Parking and access notes (optional)<textarea className="input !py-3" rows={3} value={parking} onChange={(e) => setParking(e.target.value)} placeholder="Driveway, permit bay, underground car park level -2…" /></label>
                 </>
               )}
@@ -329,18 +328,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
                 <p className="text-sm text-muted">Online booking is for 7am to 7pm. For 7pm to 7am, message us on WhatsApp.</p>
               </div>
               {minutes >= 480 && <div className="rounded-md border border-line-2 p-4 text-sm text-chrome">{service.name}{addons.length ? " with your extras" : ""} takes {durationLabel(minutes).toLowerCase()}, so it needs an early start{minutes >= 600 ? ", between 7am and 9am" : " to finish by 7pm"}.</div>}
-              {catalog.detailers.length > 1 && (
-                <div className="flex flex-col gap-2.5">
-                  <div className="text-sm font-medium text-chrome">Detailer</div>
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => setDetailerId(null)} aria-pressed={detailerId === null} className={`px-4 min-h-[44px] rounded-full border text-sm ${detailerId === null ? "border-ignition bg-ignition/10" : "border-line-2"}`}>First available</button>
-                    {catalog.detailers.map((d) => (
-                      <button key={d.id} type="button" onClick={() => setDetailerId(d.id)} aria-pressed={detailerId === d.id} className={`px-4 min-h-[44px] rounded-full border text-sm ${detailerId === d.id ? "border-ignition bg-ignition/10" : "border-line-2"}`}>{d.name}</button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div className="flex flex-col gap-2.5">
+                            <div className="flex flex-col gap-2.5">
                 <div className="text-sm font-medium text-chrome">Day</div>
                 <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
                   {days.map((d) => { const l = dayLabel(d); return (
@@ -400,8 +388,8 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
               <dl className="grid gap-x-6 gap-y-3 grid-cols-[110px_1fr] sm:grid-cols-[150px_1fr] text-[15px]">
                 <dt className="text-muted">Car</dt><dd>{car.make} {car.model} · {t?.label}</dd>
                 <dt className="text-muted">When</dt><dd>{when(slot.start)}</dd>
-                <dt className="text-muted">Where</dt><dd>{address}, {pc?.postcode}</dd>
-                <dt className="text-muted">Detailer</dt><dd>{chosenDetailer?.name ?? "First available"}</dd>
+                <dt className="text-muted">Where</dt><dd>{[address.trim(), pc?.postcode].filter(Boolean).join(", ")}</dd>
+                
                 <dt className="text-muted">Contact</dt><dd className="break-words">{you.name} · {you.email} · {you.phone}</dd>
               </dl>
               <div className="rounded-md border border-line-2 p-4 flex flex-col gap-2 text-[15px]">

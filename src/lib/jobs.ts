@@ -29,9 +29,8 @@ export async function setJobStatus(bookingId: number, status: string, extra: { c
   if (b.status === status) return;
 
   const [c] = await db.select().from(schema.customers).where(eq(schema.customers.id, b.customerId));
-  const [d] = b.detailerId ? await db.select().from(schema.detailers).where(eq(schema.detailers.id, b.detailerId)) : [];
   const first = c.name.split(" ")[0];
-  const who = d?.name ?? "Your detailer";
+  const who = "Your detailer";
   const link = `${site.url}/track/${b.code}`;
   const text: Record<string, string> = {
     on_the_way: `Hi ${first}, ${who} from 247 Detailing is on the way. Follow your booking: ${link}`,
@@ -50,9 +49,8 @@ export async function sendEta(bookingId: number, minutes: number) {
   const now = new Date();
   await db.update(schema.bookings).set({ status: "on_the_way", onWayAt: b.onWayAt ?? now, etaMinutes: minutes, etaAt: now }).where(eq(schema.bookings.id, bookingId));
   const [c] = await db.select().from(schema.customers).where(eq(schema.customers.id, b.customerId));
-  const [d] = b.detailerId ? await db.select().from(schema.detailers).where(eq(schema.detailers.id, b.detailerId)) : [];
   const first = c.name.split(" ")[0];
-  const who = d?.name ?? "Your detailer";
+  const who = "Your detailer";
   const update = b.status === "on_the_way";
   await notify({
     bookingId: b.id, phone: c.phone, subject: "247 Detailing: on the way",

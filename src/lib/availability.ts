@@ -7,6 +7,8 @@ import { fitsStandardHours, inChargingHours, isOutOfHours } from "./pricing";
 export const TRAVEL_BUFFER_MIN = 30;
 export const MIN_LEAD_HOURS = 2;
 export const HOLD_MINUTES = 30;
+/** How many jobs can run at the same time. One detailer, so one: a booked time is taken for everyone. */
+export const JOBS_AT_ONCE = Math.max(1, Number(process.env.JOBS_AT_ONCE) || 1);
 
 /** Bookings that block a detailer's time: anything live, or an unpaid booking less than 30 minutes old. */
 function blocking() {
@@ -25,7 +27,9 @@ export async function freeDetailers(start: Date, end: Date, excludeBookingId?: n
     .select({ detailerId: schema.bookings.detailerId, id: schema.bookings.id })
     .from(schema.bookings)
     .where(and(blocking(), lt(schema.bookings.startsAt, to), gt(schema.bookings.endsAt, from)));
-  const busy = new Set(clashes.filter((c) => c.id !== excludeBookingId).map((c) => c.detailerId));
+  const live = clashes.filter((c) => c.id !== excludeBookingId);
+  if (live.length >= JOBS_AT_ONCE) return [];
+  const busy = new Set(live.map((c) => c.detailerId));
   return ds.filter((d) => !busy.has(d.id));
 }
 
@@ -51,7 +55,9 @@ export async function slotsForDay(dateStr: string, durationMins: number, _nightO
     // Online booking is for 7am to 7pm only: out-of-hours call-outs are arranged on WhatsApp.
     if (!fitsStandardHours(start, durationMins)) continue;
     const from = start.getTime() - TRAVEL_BUFFER_MIN * 60000, to = end.getTime() + TRAVEL_BUFFER_MIN * 60000;
-    const free = ds.filter((d) => (!detailerId || d.id === detailerId) && !rows.some((r) => r.id !== excludeBookingId && r.detailerId === d.id && r.startsAt.getTime() < to && r.endsAt.getTime() > from));
+    const overlapping = rows.filter((r) => r.id !== excludeBookingId && r.startsAt.getTime() < to && r.endsAt.getTime() > from);
+    if (overlapping.length >= JOBS_AT_ONCE) continue;
+    const free = ds.filter((d) => (!detailerId || d.id === detailerId) && !overlapping.some((r) => r.detailerId === d.id));
     if (free.length) {
       slots.push({ start: start.toISOString(), label: new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" }).format(start), offPeak: !inChargingHours(start, end), outOfHours: ooh, detailerIds: free.map((d) => d.id) });
     }

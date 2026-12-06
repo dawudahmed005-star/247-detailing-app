@@ -40,7 +40,7 @@ export default async function Confirmed({ searchParams }: { searchParams: Promis
         <div className="text-muted">When</div><div>{fmt.long(b.startsAt)}</div>
         <div className="text-muted">Where</div><div>{b.address}, {b.postcode}</div>
         {b.vehicleType && <><div className="text-muted">Car type</div><div>{vehicleType(b.vehicleType)?.label}</div></>}
-        {det && <><div className="text-muted">Detailer</div><div>{det.name}</div></>}
+        
       </div>
       <div className="card p-6 flex flex-col gap-2.5 text-[15px]">
         {lines.map((l, i) => <div key={i} className="flex justify-between gap-4"><span className={l.kind === "package" ? "" : "text-chrome"}>{l.label}</span><span className="font-mono">{price(l.amount)}</span></div>)}
