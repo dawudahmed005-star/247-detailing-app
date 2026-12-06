@@ -262,7 +262,7 @@ export const SEO_SERVICES: SeoService[] = [
     goodFor: ["Ferrari, Lamborghini, McLaren", "Porsche 911 and GT models", "Bentley and Rolls-Royce", "Collections and garages"],
     faqs: [
       ["Do you work on matte paint and wraps?", "Yes. We use matte-safe products and never polish or wax matte finishes."],
-      ["Can I have the same detailer every time?", "Yes. Choose your detailer when you book, or join a membership to keep the same one."],
+      ["Can I have the same detailer every time?", "Yes. We’re a small, owner-run business, so the same detailer looks after your car every time."],
       ["Do you come to private garages?", "Yes, as well as homes, offices and underground car parks."],
     ],
     service: "full-valet",

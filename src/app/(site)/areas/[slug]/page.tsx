@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const a = AREAS.find((x) => x.slug === slug);
   if (!a) return {};
-  return { title: `Mobile car detailing in ${a.name}`, description: `Mobile detailing for sports and high-end cars in ${a.name} (${a.postcodes}). Book online any hour, choose your detailer and track them to your door.` };
+  return { title: `Mobile car detailing in ${a.name}`, description: `Mobile detailing for sports and high-end cars in ${a.name} (${a.postcodes}). Book online and track your detailer to your door.` };
 }
 
 export default async function AreaPage({ params }: { params: Promise<{ slug: string }> }) {
