@@ -1,5 +1,6 @@
 "use client";
 import { RegFinder, sizeLine } from "@/components/SizeFinder";
+import { extraStatus } from "@/lib/packageExtras";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -96,7 +97,12 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
   const autoAdvanced = useRef(false);
 
   const service = catalog.services.find((s) => s.id === serviceId) || null;
-  const addons = catalog.addons.filter((a) => addonIds.includes(a.id));
+  // Drop extras the chosen package already includes.
+  useEffect(() => {
+    if (!service) return;
+    setAddonIds((ids) => ids.filter((id) => !extraStatus(service.slug, catalog.addons.find((a) => a.id === id)?.name ?? "")));
+  }, [service, catalog.addons]);
+  const addons = catalog.addons.filter((a) => addonIds.includes(a.id) && !extraStatus(service?.slug, a.name));
   const minutes = (service?.durationMins ?? 0) + addons.reduce((s, a) => s + a.durationMins, 0);
   const q = service && type ? quote({ service, typeId: type, addons, start: slot ? new Date(slot.start) : null, durationMins: minutes, miles: pc?.miles ?? null, congestionZone: !!pc?.congestion }) : null;
   const deposit = service && q ? depositFor(service, q.total) : 0;
@@ -191,10 +197,12 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
           ))}
           {step >= 2 && <button type="button" className="self-start text-sm text-ignition font-semibold" onClick={() => setExtrasOpen(true)}>{addons.length ? "Edit extras" : "+ Add extras"}</button>}
           <div className="border-t border-line pt-3 flex justify-between gap-3 font-semibold text-lg"><span>Total</span><span className="font-mono text-ignition">{q ? price(q.total) : "–"}</span></div>
-          {!slot && <p className="text-xs text-muted">Daytime price shown. Times between 7pm and 7am are charged at double rate.</p>}
+          {!slot && <p className="text-xs text-muted">Daytime price shown. Evening and early-morning call-outs are priced when you pick a time.</p>}
+          <p className="text-xs text-muted">Prices are a guide for a car in typical condition. We’ll agree any change with you before we start.</p>
           {q && <div className="flex flex-col gap-1 text-sm">
-            <div className="flex justify-between gap-3"><span>{payOnline ? "Deposit today" : "Deposit to secure"}</span><span className="font-mono">{price(deposit)}</span></div>
+            <div className="flex justify-between gap-3"><span>{payOnline ? "First-booking deposit today" : "First-booking deposit"}</span><span className="font-mono">{price(deposit)}</span></div>
             <div className="flex justify-between gap-3 text-muted"><span>Balance on the day</span><span className="font-mono">{price(q.total - deposit)}</span></div>
+            <p className="text-xs text-muted">Booked with us before? No deposit: we’ll recognise your email.</p>
           </div>}
           {slot && <div className="text-sm text-chrome border-t border-line pt-3">{when(slot.start, false)}{pc && ` · ${pc.postcode}`}</div>}
         </>
@@ -387,7 +395,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
               </div>
               <label className="flex gap-3 text-sm text-chrome items-start">
                 <input type="checkbox" className="mt-0.5 w-5 h-5 accent-[#C9A24A] shrink-0" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                <span>I agree to the <Link href="/terms" className="underline" target="_blank">booking terms</Link>. Free changes up to 24 hours before. We work in the rain, or you can move your booking free of charge.</span>
+                <span>I agree to the <Link href="/terms" className="underline" target="_blank">terms of service</Link>. Free changes up to 24 hours before. We work in the rain, or you can move your booking free of charge.</span>
               </label>
             </>
           )}
@@ -410,7 +418,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
               <button type="button" className="btn btn-primary w-full sm:w-auto" disabled={busy} onClick={submit}>
                 {busy ? "Booking you in…" : payOnline ? `Pay ${price(deposit)} deposit` : "Confirm booking"} {!busy && <Arrow />}
               </button>
-              <p className="text-xs text-muted">{payOnline ? `Secure card payment by Stripe. The balance of ${price(q.total - deposit)} is paid when the job is done.` : `A ${price(deposit)} deposit secures your booking. We’ll message you straight after booking with how to pay it. The balance of ${price(q.total - deposit)} is paid on the day, once the job is done.`}</p>
+              <p className="text-xs text-muted">{payOnline ? `Secure card payment by Stripe. The balance of ${price(q.total - deposit)} is paid when the job is done.` : `New customers pay a ${price(deposit)} deposit to secure their first booking, and we’ll message you with how to pay it. If you’ve booked with us before, there’s no deposit. Everything else is paid on the day, once the job is done.`}</p>
             </>
           )}
 
@@ -446,13 +454,14 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
           </div>}>
           <p className="text-sm text-muted">Optional. Added to your {service.name}.</p>
           <div className="grid gap-2.5 sm:grid-cols-2">
-            {catalog.addons.map((a) => {
-              const on = addonIds.includes(a.id);
+            {[...catalog.addons].sort((x, y) => Number(!!extraStatus(service.slug, x.name)) - Number(!!extraStatus(service.slug, y.name))).map((a) => {
+              const st = extraStatus(service.slug, a.name);
+              const on = !st && addonIds.includes(a.id);
               return (
-                <label key={a.id} className={`flex gap-3 p-3.5 rounded-md border cursor-pointer ${on ? "border-ignition bg-ignition/10" : "border-line-2 hover:border-bone"}`}>
-                  <input type="checkbox" className="mt-1 accent-[#C9A24A] w-5 h-5 shrink-0" checked={on} onChange={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])} />
-                  <span className="flex flex-col gap-0.5 flex-1 min-w-0"><span className="font-semibold text-[15px]">{a.name}</span><span className="text-xs text-muted">{a.description}</span></span>
-                  <span className="font-mono text-ignition shrink-0">+{price(a.price)}</span>
+                <label key={a.id} className={`flex gap-3 p-3.5 rounded-md border ${st ? "border-line opacity-60 cursor-not-allowed" : on ? "border-ignition bg-ignition/10 cursor-pointer" : "border-line-2 hover:border-bone cursor-pointer"}`}>
+                  <input type="checkbox" className="mt-1 accent-[#C9A24A] w-5 h-5 shrink-0" checked={on} disabled={!!st} onChange={() => setAddonIds(on ? addonIds.filter((x) => x !== a.id) : [...addonIds, a.id])} />
+                  <span className="flex flex-col gap-0.5 flex-1 min-w-0"><span className="font-semibold text-[15px]">{a.name}</span><span className="text-xs text-muted">{st === "included" ? `Already included in your ${service.name}` : st === "not_needed" ? `Not needed: your ${service.name} already protects the paint` : a.description}</span></span>
+                  {st ? <span className="text-xs font-bold uppercase tracking-[0.12em] text-ignition shrink-0 self-start mt-1">{st === "included" ? "Included" : "Not needed"}</span> : <span className="font-mono text-ignition shrink-0">+{price(a.price)}</span>}
                 </label>
               );
             })}

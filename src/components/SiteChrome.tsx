@@ -9,14 +9,6 @@ import { SEO_SERVICES } from "@/lib/seoServices";
 
 const POPULAR = ["24-hour-car-detailing", "mobile-car-valeting", "full-valet", "car-detailing", "paint-correction", "ceramic-coating", "supercar-detailing", "interior-valet", "odour-removal", "fleet-and-commercial"];
 
-export function PromoBar() {
-  return (
-    <div className="bg-ignition text-ink text-center px-5 py-2.5 text-sm font-semibold">
-      Standard hours 7am–7pm · Out-of-hours call-outs 24/7 at double rate. <Link href="/book" className="underline underline-offset-2">Book now</Link>
-    </div>
-  );
-}
-
 export function SiteHeader() {
   return (
     <header className="border-b border-graphite sticky top-0 z-40 bg-ink/95 backdrop-blur">
@@ -103,7 +95,7 @@ export function SiteFooter() {
       </div>
       <div className="wrap flex flex-wrap justify-between gap-3 pb-8 text-[13px] text-dim">
         <span>© {new Date().getFullYear()} 247 Detailing. Colindale, NW9, North West London.</span>
-        <span className="flex gap-5"><Link href="/privacy" className="hover:text-bone">Privacy</Link><Link href="/terms" className="hover:text-bone">Booking terms</Link><Link href="/detailer" className="hover:text-bone">Detailer login</Link></span>
+        <span className="flex gap-5"><Link href="/privacy" className="hover:text-bone">Privacy</Link><Link href="/terms" className="hover:text-bone">Terms of service</Link><Link href="/detailer" className="hover:text-bone">Detailer login</Link></span>
       </div>
     </footer>
   );

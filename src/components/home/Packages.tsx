@@ -1,4 +1,5 @@
 "use client";
+import { PriceNote } from "../PriceNote";
 import Link from "next/link";
 import { useState } from "react";
 import { VEHICLE_TYPES, allowedOutOfHours, durationLabel, price, priceFor } from "@/lib/pricing";
@@ -68,7 +69,8 @@ export function Packages({ services, addons }: { services: Service[]; addons: Ad
           </div>
         </div>
       )}
-      <p className="text-sm text-muted">Standard hours 7am to 7pm. Out-of-hours call-outs (7pm to 7am) are charged at double rate. Travel beyond 20 miles of Colindale and the Congestion Charge are added where they apply.</p>
+      <PriceNote className="max-w-3xl" />
+      <p className="text-sm text-muted max-w-3xl">Standard hours 7am to 7pm. Quick valets can also be booked for evenings and early mornings, priced when you book. Travel beyond 20 miles of Colindale and the Congestion Charge are added where they apply.</p>
     </div>
   );
 }

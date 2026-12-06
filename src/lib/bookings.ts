@@ -5,7 +5,9 @@ import { allowedOutOfHours, depositFor, fitsStandardHours, gbp, isOutOfHours, qu
 import { bookingCode } from "./codes";
 import { freeDetailers } from "./availability";
 import { coverage, normalisePostcode } from "./geo";
-import { notify } from "./notify";
+import { notify, notifyOwner } from "./notify";
+import { bookingInvite } from "./calendar";
+import { extraStatus } from "./packageExtras";
 import { fmt } from "./time";
 import { site } from "./site";
 
@@ -56,7 +58,8 @@ export async function createBooking(input: BookingInput) {
 
   const [svc] = await db.select().from(schema.services).where(and(eq(schema.services.id, input.serviceId), eq(schema.services.active, true)));
   if (!svc) throw new BookingError("Choose a package.");
-  const ads = input.addonIds?.length ? await db.select().from(schema.addons).where(and(inArray(schema.addons.id, input.addonIds), eq(schema.addons.active, true))) : [];
+  const ads = (input.addonIds?.length ? await db.select().from(schema.addons).where(and(inArray(schema.addons.id, input.addonIds), eq(schema.addons.active, true))) : [])
+    .filter((a) => !extraStatus(svc.slug, a.name)); // never charge for an extra the package already includes
   const start = new Date(input.start);
   if (isNaN(start.getTime()) || start.getTime() < Date.now() + 60 * 60000) throw new BookingError("Pick a time at least two hours from now.");
   const duration = svc.durationMins + ads.reduce((s, a) => s + a.durationMins, 0);
@@ -70,8 +73,9 @@ export async function createBooking(input: BookingInput) {
 
   const q = quote({ service: svc, typeId: type.id, addons: ads, start, durationMins: duration, miles: cov.miles, congestionZone: cov.congestion });
   const total = q.total;
-  const deposit = depositFor(svc, total);
   const customerId = await upsertCustomer(input.name.trim(), input.email.trim(), input.phone.trim());
+  // The deposit is for first bookings only: customers we've already looked after pay everything on the day.
+  const deposit = (await isReturningCustomer(customerId)) ? 0 : depositFor(svc, total);
   const veh = await upsertVehicle(customerId, { make: input.make, model: input.model, size: type.id, colour: input.colour, reg: input.reg });
   const code = bookingCode();
   const [b] = await db.insert(schema.bookings).values({
@@ -83,18 +87,31 @@ export async function createBooking(input: BookingInput) {
   return { booking: b, service: svc, detailer, outOfHours: isOutOfHours(start) };
 }
 
+/** Has this customer had a booking with us before (confirmed or done, not cancelled)? */
+async function isReturningCustomer(customerId: number) {
+  const db = await getDb();
+  const rows = await db.select({ id: schema.bookings.id }).from(schema.bookings)
+    .where(and(eq(schema.bookings.customerId, customerId), inArray(schema.bookings.status, ["confirmed", "on_the_way", "arrived", "in_progress", "completed"]))).limit(1);
+  return rows.length > 0;
+}
+
 async function sendConfirmation(b: typeof schema.bookings.$inferSelect) {
   const db = await getDb();
   const [c] = await db.select().from(schema.customers).where(eq(schema.customers.id, b.customerId));
   const [s] = await db.select().from(schema.services).where(eq(schema.services.id, b.serviceId));
   const link = `${site.url}/track/${b.code}`;
   const lines = (b.breakdown?.length ? b.breakdown : [{ label: s.name, amount: b.priceTotal }]).map((l) => `  ${l.label}: ${gbp(l.amount)}`).join("\n");
-  const pay = b.depositPaid ? `Deposit paid: ${gbp(b.depositAmount)}. Balance on the day: ${gbp(b.priceTotal - b.depositAmount)}.` : `Total ${gbp(b.priceTotal)}. A ${gbp(b.depositAmount)} deposit secures your booking: we'll message you shortly with how to pay it. Balance of ${gbp(b.priceTotal - b.depositAmount)} on the day.`;
+  const pay = b.depositAmount <= 0
+    ? `Total ${gbp(b.priceTotal)}, paid on the day once the job is done. As a returning customer there's no deposit to pay.`
+    : b.depositPaid ? `Deposit paid: ${gbp(b.depositAmount)}. Balance on the day: ${gbp(b.priceTotal - b.depositAmount)}.`
+    : `Total ${gbp(b.priceTotal)}. As this is your first booking with us, a ${gbp(b.depositAmount)} deposit secures your slot: we'll message you shortly with how to pay it. The balance of ${gbp(b.priceTotal - b.depositAmount)} is paid on the day. Next time, there's no deposit.`;
   await notify({
     bookingId: b.id, email: c.email, phone: c.phone,
     subject: `Booked: ${s.name}, ${fmt.long(b.startsAt)}`,
     body: `Hi ${c.name.split(" ")[0]}, you're booked in with 247 Detailing for a ${s.name} on ${fmt.long(b.startsAt)} at ${b.postcode}.\n\n${lines}\n\n${pay}\n\nYour detailer will message you with how far away they are. Follow your booking: ${link}\n\nSee, move or cancel your bookings any time: ${site.url}/account`,
   });
+  const inv = await bookingInvite(b);
+  await notifyOwner({ bookingId: b.id, subject: `New booking: ${s.name}, ${fmt.long(b.startsAt)} (${b.postcode})`, body: `${inv.details}\n\n${lines}\n\nThe calendar invite is attached: open it to add the job to your calendar.`, replyTo: c.email, attachments: [inv.attachment] });
 }
 
 /** Payment taken (Stripe): mark the deposit paid and confirm. */

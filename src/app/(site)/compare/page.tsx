@@ -1,3 +1,4 @@
+import { PriceNote } from "@/components/PriceNote";
 import { CarSizeGuide } from "@/components/CarSizeGuide";
 import { SizeChecker } from "@/components/SizeFinder";
 import { regLookupEnabled } from "@/lib/regLookup";
@@ -31,7 +32,7 @@ export default async function Compare() {
       <section className="wrap py-[clamp(40px,7vw,96px)] flex flex-col gap-4">
         <div className="label">Prices</div>
         <h1 className="display text-[clamp(38px,6vw,76px)] leading-[0.98]">Clear prices,<br /><span className="text-ignition">by car type.</span></h1>
-        <p className="text-lg text-chrome max-w-2xl">Find your car size across the top. A 20 deposit secures your booking; the rest is paid on the day. Not sure which package? <Link href="/blog/how-to-choose-a-detailing-package" className="text-ignition">Read our quick guide</Link> or <Link href="/quote" className="text-ignition">send us photos</Link>.</p>
+        <p className="text-lg text-chrome max-w-2xl">Find your car size across the top. First-time customers pay a 20 deposit to secure their booking; returning customers pay nothing up front. Not sure which package? <Link href="/blog/how-to-choose-a-detailing-package" className="text-ignition">Read our quick guide</Link> or <Link href="/quote" className="text-ignition">send us photos</Link>.</p>
       </section>
 
       {groups.map(([title, list]) => list.length > 0 && (
@@ -98,8 +99,9 @@ export default async function Compare() {
         </section>
       )}
 
+      <section className="wrap pb-6"><PriceNote className="max-w-3xl" /></section>
       <section className="wrap pb-[clamp(56px,7vw,96px)] grid gap-4 md:grid-cols-3">
-        <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Hours</b><p className="text-sm text-chrome">Standard hours 7am to 7pm, every day. Out-of-hours call-outs from 7pm to 7am are charged at double rate. Ceramic coating, paint correction and jobs over four hours are daytime only.</p></div>
+        <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Hours</b><p className="text-sm text-chrome">Standard hours 7am to 7pm, every day. Exterior, Interior and Mini Valets can also be booked from 7pm to 7am as an out-of-hours call-out, priced when you book. Everything else is daytime only.</p></div>
         <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Travel</b><p className="text-sm text-chrome">Based in Colindale, NW9. No travel charge within {FREE_MILES} miles. Beyond that, {price(PER_MILE)} per mile. <Link href="/areas#zone" className="text-ignition">Check your postcode</Link></p></div>
         <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Congestion Charge</b><p className="text-sm text-chrome">In central London, the Congestion Charge ({price(CONGESTION_CHARGE)}) is added for jobs during charging hours: 7am to 6pm on weekdays, 12pm to 6pm at weekends.</p></div>
       </section>

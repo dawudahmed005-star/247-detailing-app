@@ -1,3 +1,4 @@
+import { gbp } from "@/lib/pricing";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
@@ -6,7 +7,7 @@ import { PLANS, SIZES, vehicleType } from "@/lib/pricing";
 import { isCovered, normalisePostcode } from "@/lib/geo";
 import { stripe, stripeEnabled } from "@/lib/stripe";
 import { site } from "@/lib/site";
-import { notify } from "@/lib/notify";
+import { notify, notifyOwner } from "@/lib/notify";
 
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
   const customerId = await upsertCustomer(b.name.trim(), b.email.trim(), b.phone.trim());
   const veh = await upsertVehicle(customerId, { make: b.make, model: b.model, size: b.size });
   const [m] = await db.insert(schema.memberships).values({ customerId, vehicleId: veh.id, plan: plan.id, priceMonthly: plan.price, postcode: pc }).returning();
+  await notifyOwner({ subject: `New membership: ${plan.name} for ${b.name.trim()}`, body: `${b.name.trim()} · ${b.phone} · ${b.email}\n${b.make} ${b.model} (${vehicleType(b.size)?.label}) · ${pc}\nPlan: ${plan.name}, ${gbp(plan.price)} a month.\n\nGet in touch to set their regular slot.`, replyTo: b.email });
   if (!stripeEnabled()) {
     await db.update(schema.memberships).set({ status: "active" }).where(eq(schema.memberships.id, m.id));
     await notify({ email: b.email, phone: b.phone, subject: `Welcome to 247 ${plan.name}`, body: `Hi ${b.name.split(" ")[0]}, welcome to 247 Detailing ${plan.name}. We'll be in touch to set your regular slot.` });

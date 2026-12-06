@@ -1,9 +1,9 @@
 export const site = {
   name: "247 Detailing",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://247detailing.co.uk" : "http://localhost:3000"),
   phone: process.env.NEXT_PUBLIC_PHONE || "",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "",
-  email: process.env.NEXT_PUBLIC_EMAIL || "",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "447417550300",
+  email: process.env.NEXT_PUBLIC_EMAIL || "info@247detailing.co.uk",
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM || "",
   tiktok: process.env.NEXT_PUBLIC_TIKTOK || "",
   facebook: process.env.NEXT_PUBLIC_FACEBOOK || "",

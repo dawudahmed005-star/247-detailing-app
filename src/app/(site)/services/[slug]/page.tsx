@@ -83,7 +83,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 )}
               </>
             )}
-            <ul className="text-sm text-chrome flex flex-col gap-1.5"><li>Standard hours 7am to 7pm, out-of-hours call-outs at double rate</li><li>Spotless purified water and top products</li><li>20 deposit to book, the rest on the day</li></ul>
+            <ul className="text-sm text-chrome flex flex-col gap-1.5"><li>Standard hours 7am to 7pm, every day</li><li>Prices are a guide: any change is agreed with you first</li><li>Spotless purified water and top products</li><li>Pay on the day (20 deposit on first bookings only)</li></ul>
             <Link href={bookHref} className="btn btn-primary">{s.quoteOnly ? "Get a quote" : "Book online"} <Arrow /></Link>
           </aside>
         </div>

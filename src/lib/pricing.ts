@@ -49,7 +49,7 @@ export function fromPrice(s: PricedService) {
   return Math.min(...[s.priceSmall, s.priceMedium, s.priceLarge, s.priceXl].filter((x): x is number => x != null), s.priceStandard);
 }
 
-/** Every booking is secured with a 20 deposit; the rest is paid on the day. */
+/** A first booking is secured with a 20 deposit; returning customers pay everything on the day. */
 export const DEPOSIT = 2000;
 
 export function depositFor(s: PricedService, total: number) {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Photo } from "../Photo";
+import { CompareSlider } from "./CompareSlider";
 import type { PhotoName } from "@/lib/photos";
 import { Arrow, Check } from "../icons";
 import { site } from "@/lib/site";
@@ -10,7 +11,7 @@ export function GoldStrip() {
     ["Fully mobile", "Home, work or car park"],
     ["Spotless water", "Purified rinse, no water marks"],
     ["Top products", "3M, Meguiar’s, Koch-Chemie"],
-    ["20 deposit to book", "The rest paid on the day"],
+    ["Pay on the day", "20 deposit on first bookings only"],
   ];
   return (
     <section aria-label="Why book us" className="bg-ignition text-ink">
@@ -23,22 +24,6 @@ export function GoldStrip() {
         ))}
       </div>
     </section>
-  );
-}
-
-function Pair({ before, after, title }: { before: PhotoName; after: PhotoName; title: string }) {
-  return (
-    <figure className="card overflow-hidden flex flex-col">
-      <div className="grid grid-cols-2 gap-px bg-line">
-        {([[before, "Before"], [after, "After"]] as const).map(([n, l]) => (
-          <div key={l} className="relative aspect-[3/4] bg-panel">
-            <Photo name={n} sizes="(min-width: 1024px) 20vw, 50vw" className="absolute inset-0 w-full h-full object-cover" />
-            <span className={`absolute left-2.5 top-2.5 px-2.5 py-1 rounded text-[12px] font-bold tracking-[0.14em] uppercase ${l === "After" ? "bg-ignition text-ink" : "bg-ink/85 text-bone"}`}>{l}</span>
-          </div>
-        ))}
-      </div>
-      <figcaption className="px-4 py-3 text-[15px] font-semibold">{title}</figcaption>
-    </figure>
   );
 }
 
@@ -68,10 +53,10 @@ export function BeforeAfter() {
           <figcaption className="px-4 py-3 text-[15px] font-semibold">Range Rover · exterior</figcaption>
         </figure>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Pair before="e63-before" after="e63-after" title="Mercedes-AMG E63 · exterior" />
-          <Pair before="wheel-before" after="wheel-after" title="Alloy wheels" />
-          <Pair before="door-before" after="door-after" title="Door cards · interior" />
-          <Pair before="carpet-before" after="seats-after" title="Carpets and seats · interior" />
+          <CompareSlider before="e63-before" after="e63-after" title="Mercedes-AMG E63" />
+          <CompareSlider before="wheel-before" after="wheel-after" title="Alloy wheels" />
+          <CompareSlider before="door-before" after="door-after" title="Door cards" />
+          <CompareSlider before="carpet-before" after="seats-after" title="Carpets and seats" />
         </div>
       </div>
     </section>

@@ -2,7 +2,8 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { freeDetailers } from "./availability";
-import { notify } from "./notify";
+import { notify, notifyOwner } from "./notify";
+import { bookingInvite } from "./calendar";
 import { gbp, isOutOfHours } from "./pricing";
 import { fmt } from "./time";
 import { site } from "./site";
@@ -88,6 +89,8 @@ export async function cancelByCustomer(customerId: number, code: string) {
     subject: `Cancelled: ${service.name}, ${fmt.long(b.startsAt)}`,
     body: `Hi ${c.name.split(" ")[0]}, your ${service.name} on ${fmt.long(b.startsAt)} (${b.code}) is cancelled. ${rule.free ? `Your ${gbp(b.depositAmount)} deposit ${refund === "refunded" ? "has been refunded and should reach you in 5 to 10 days" : "will be refunded"}.` : `As it was inside 24 hours, the ${gbp(b.depositAmount)} deposit covers the slot we held.`} Book again any time: ${site.url}/book`,
   });
+  const inv = await bookingInvite({ ...b, status: "cancelled" }, true);
+  await notifyOwner({ bookingId: b.id, subject: `Cancelled by customer: ${service.name}, ${fmt.long(b.startsAt)}`, body: `${inv.details}\n\n${note}\n\nOpen the attached file to remove it from your calendar.`, replyTo: c.email, attachments: [inv.attachment] });
   return { ok: true as const, refund };
 }
 
@@ -111,5 +114,7 @@ export async function moveByCustomer(customerId: number, code: string, startIso:
     subject: `Moved: ${service.name}, now ${fmt.long(start)}`,
     body: `Hi ${c.name.split(" ")[0]}, your ${service.name} (${b.code}) is now on ${fmt.long(start)} with ${det.name}. Your booking: ${site.url}/track/${b.code}`,
   });
+  const inv = await bookingInvite({ ...b, startsAt: start, endsAt: end, detailerId: det.id });
+  await notifyOwner({ bookingId: b.id, subject: `Moved by customer: ${service.name}, now ${fmt.long(start)}`, body: `Was ${fmt.long(b.startsAt)}, now ${fmt.long(start)}.\n\n${inv.details}\n\nOpen the attached file to update your calendar.`, replyTo: c.email, attachments: [inv.attachment] });
   return { ok: true as const };
 }

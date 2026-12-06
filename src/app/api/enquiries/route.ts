@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/lib/db";
-import { notify } from "@/lib/notify";
+import { notifyOwner } from "@/lib/notify";
 import { site } from "@/lib/site";
 
 export async function POST(req: Request) {
@@ -22,6 +22,6 @@ export async function POST(req: Request) {
     const { eq } = await import("drizzle-orm");
     await db.update(schema.enquiries).set({ photos: ids.map(String) }).where(eq(schema.enquiries.id, e.id));
   }
-  if (site.email) await notify({ email: site.email, subject: `New quote request from ${name}`, body: `${name} · ${get("phone")} · ${get("email")}\n${get("car")} · ${get("service")} · ${get("postcode")}\n\n${get("message")}\n\nOpen the back office to see photos.` });
+  await notifyOwner({ subject: `New message from ${name}`, body: `${name} · ${get("phone")} · ${get("email")}\n${get("car")} · ${get("service")} · ${get("postcode")}\n\n${get("message")}\n\n${ids.length ? `${ids.length} photo(s) attached in the back office: ` : "Back office: "}${site.url}/admin/enquiries\n\nReply to this email to answer ${name.split(" ")[0]} directly.`, replyTo: get("email") || undefined });
   return NextResponse.json({ ok: true });
 }

@@ -45,7 +45,7 @@ export default async function Confirmed({ searchParams }: { searchParams: Promis
       <div className="card p-6 flex flex-col gap-2.5 text-[15px]">
         {lines.map((l, i) => <div key={i} className="flex justify-between gap-4"><span className={l.kind === "package" ? "" : "text-chrome"}>{l.label}</span><span className="font-mono">{price(l.amount)}</span></div>)}
         <div className="flex justify-between gap-4 border-t border-line pt-3 mt-1 font-semibold text-lg"><span>Total</span><span className="font-mono text-ignition">{price(b.priceTotal)}</span></div>
-        <p className="text-sm text-muted">{b.depositPaid ? `Deposit paid: ${price(b.depositAmount)}. Balance due on the day: ${price(b.priceTotal - b.depositAmount)}.` : `Deposit to secure your booking: ${price(b.depositAmount)}. We’ll message you shortly with how to pay it. Balance on the day: ${price(b.priceTotal - b.depositAmount)}.`}</p>
+        <p className="text-sm text-muted">{b.depositAmount <= 0 ? `Welcome back: no deposit needed. The full ${price(b.priceTotal)} is paid on the day, once the job is done.` : b.depositPaid ? `Deposit paid: ${price(b.depositAmount)}. Balance due on the day: ${price(b.priceTotal - b.depositAmount)}.` : `As this is your first booking with us, a ${price(b.depositAmount)} deposit secures your slot. We’ll message you shortly with how to pay it. The balance of ${price(b.priceTotal - b.depositAmount)} is paid on the day.`}</p>
       </div>
       <div className="flex flex-wrap gap-3">
         <Link href={`/track/${b.code}`} className="btn btn-primary">Follow your booking <Arrow /></Link>

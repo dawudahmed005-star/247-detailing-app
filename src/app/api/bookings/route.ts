@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   try {
     const input = await req.json();
     const { booking, service } = await createBooking(input);
-    if (!stripeEnabled()) {
+    if (!stripeEnabled() || booking.depositAmount <= 0) {
       await confirmPayOnDay(booking.code);
       return NextResponse.json({ url: `/book/confirmed?code=${booking.code}` });
     }

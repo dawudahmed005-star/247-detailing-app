@@ -40,13 +40,13 @@ export const SEO_SERVICES: SeoService[] = [
     intro: "Our standard hours are 7am to 7pm, every day. Outside those hours we still come out, for emergencies, events and early starts, as an out-of-hours call-out at double rate.",
     body: [
       "Out-of-hours call-outs suit urgent jobs: a car needed first thing for a wedding or a sale, a spill or sickness that can’t wait, or a car that is only free overnight. Bookings starting between 7pm and 7am are charged at double the standard price, and the booking page shows the exact total before you confirm.",
-      "Shorter valets can be booked out of hours. Longer work, like ceramic coating, paint correction and deep cleans over four hours, is daytime only so it is done properly. We bring our own water and power and work quietly with battery tools, and your detailer messages you with how many minutes away they are.",
+      "Out of hours we offer the quick packages only: Exterior Valet, Interior Valet and Mini Valet. Full valets, deep cleans, polishing and coatings are daytime only so they are done properly. We bring our own water and power and work quietly with battery tools, and your detailer messages you with how many minutes away they are.",
     ],
     includes: ["Standard hours 7am to 7pm, every day", "Out-of-hours call-outs 7pm to 7am at double rate", "Valets up to four hours available any time", "A message with how many minutes away we are", "Own water and power"],
     goodFor: ["Urgent cleans before an event or sale", "Sickness and spills that can’t wait", "Cars only free overnight", "Early starts"],
     faqs: [
       ["Do you really come at night?", "Yes. Bookings starting between 7pm and 7am are out-of-hours call-outs at double the standard price. You see the full price before you confirm."],
-      ["Which packages can I book out of hours?", "Valets up to four hours long. Ceramic coating, paint correction and other long jobs are daytime only (7am to 7pm)."],
+      ["Which packages can I book out of hours?", "The quick ones: Exterior Valet, Interior Valet and Mini Valet. Everything else, from the Full Valet to ceramic coating, is daytime only (7am to 7pm)."],
       ["Do I need to be there?", "No. Leave access details in your booking and we’ll message you when we’re on the way, when we arrive and when we finish."],
     ],
     service: "full-valet",

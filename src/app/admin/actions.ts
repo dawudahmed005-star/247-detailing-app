@@ -176,3 +176,11 @@ export async function saveCustomerNotes(fd: FormData) {
   await db.update(schema.customers).set({ notes: str(fd.get("notes")) || null }).where(eq(schema.customers.id, id));
   revalidatePath(`/admin/customers/${id}`);
 }
+
+export async function adminTestEmail() {
+  await requireAdmin();
+  const { sendEmail } = await import("@/lib/notify");
+  const { site } = await import("@/lib/site");
+  const ok = await sendEmail(process.env.OWNER_EMAIL || site.email, "Test email from your 247 Detailing website", "This is a test. Booking, message and membership alerts will arrive in this inbox, with a calendar invite for each booking.");
+  redirect(`/admin/settings?mail=${ok ? "ok" : "fail"}`);
+}
