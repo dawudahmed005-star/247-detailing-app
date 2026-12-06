@@ -111,3 +111,15 @@ export function sizeForCar(make: string, model: string): SizeMatch | null {
 }
 
 export const KNOWN_MAKES = Object.keys(MODELS).sort();
+
+/** Adjusts (or, for cars we don't list, decides) the size from the body type a plate lookup gives. */
+export function sizeFromBody(bySize: Size | null, body: string): Size | null {
+  const b = up(body);
+  if (!b) return bySize;
+  if (/(MPV|MINIBUS|PANEL VAN|\bVAN\b|PICK-?UP|CAMPER|MOTOR CARAVAN|LIGHT 4X4 UTILITY|BOX)/.test(b)) return "xl";
+  if (/(ESTATE|TOURER|SHOOTING BRAKE)/.test(b)) return bySize && ORDER.indexOf(bySize) > 1 ? bySize : "large";
+  if (bySize) return bySize;
+  if (/(SUV|4X4|OFF.?ROAD|CROSSOVER)/.test(b)) return "large";
+  if (/(HATCH|SALOON|COUPE|CONVERTIBLE|CABRIOLET|ROADSTER|LIMOUSINE|SPORTS)/.test(b)) return "medium";
+  return null;
+}

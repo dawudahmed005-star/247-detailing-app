@@ -44,8 +44,8 @@ export function RegFinder({ onFound, compact = false }: { onFound: (r: RegFound)
 }
 
 /** What size a make and model is, in words. */
-export function sizeLine(make: string, model: string) {
-  const m = sizeForCar(make, model);
+export function sizeLine(make: string, model: string, known?: string | null) {
+  const m = known ? { size: known as "small" | "medium" | "large" | "xl", why: "" } : sizeForCar(make, model);
   if (!m) return null;
   const t = vehicleType(m.size);
   const label = t?.label ?? m.size;
@@ -57,7 +57,7 @@ export function SizeChecker({ regEnabled }: { regEnabled: boolean }) {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [found, setFound] = useState<RegFound | null>(null);
-  const s = found ? (found.size ? sizeLine(found.make, found.model) : null) : sizeLine(make, model);
+  const s = found ? (found.size ? sizeLine(found.make, found.model, found.size) : null) : sizeLine(make, model);
   const name = found ? `${found.make} ${found.model}` : `${make} ${model}`.trim();
   return (
     <div className="card p-5 flex flex-col gap-4 max-w-2xl">

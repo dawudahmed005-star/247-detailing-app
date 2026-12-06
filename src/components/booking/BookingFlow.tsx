@@ -70,7 +70,9 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
   const [car, setCar] = useState(prefill?.car ?? { make: "", model: "", colour: "", reg: "" });
   // Size picked by hand wins over the one we work out from the make and model.
   const [typeTouched, setTypeTouched] = useState(!!(prefill?.size ?? initialSize));
-  const carSize = sizeLine(car.make, car.model);
+  // A plate lookup's size (which also knows the body type) wins while the make and model are unchanged.
+  const [regSize, setRegSize] = useState<{ key: string; size: string } | null>(null);
+  const carSize = sizeLine(car.make, car.model, regSize && regSize.key === `${car.make}|${car.model}` ? regSize.size : null);
   const carSizeId = carSize?.size;
   useEffect(() => { if (carSizeId && !typeTouched) setType(carSizeId); }, [carSizeId, typeTouched]);
   const [serviceId, setServiceId] = useState<number | null>(prefill?.serviceId ?? catalog.services.find((s) => s.slug === initialService)?.id ?? null);
@@ -219,7 +221,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
           {step === 0 && (
             <>
               <div className="flex flex-col gap-1.5"><h2 className="display text-2xl">What’s your car?</h2><p className="text-sm text-muted">Prices are set by the size of your car. Tell us what you drive and we’ll pick the size for you.</p></div>
-              {regLookup && <RegFinder onFound={(r) => { setCar({ make: r.make, model: r.model, colour: car.colour || r.colour, reg: r.reg }); if (r.size) { setType(r.size); setTypeTouched(false); } }} />}
+              {regLookup && <RegFinder onFound={(r) => { setCar({ make: r.make, model: r.model, colour: car.colour || r.colour, reg: r.reg }); setRegSize(r.size ? { key: `${r.make}|${r.model}`, size: r.size } : null); if (r.size) { setType(r.size); setTypeTouched(false); } }} />}
               <div className="grid gap-4 grid-cols-2">
                 <label className="field">Make<input className="input" value={car.make} onChange={(e) => setCar({ ...car, make: e.target.value })} placeholder="BMW" autoComplete="off" /></label>
                 <label className="field">Model<input className="input" value={car.model} onChange={(e) => setCar({ ...car, model: e.target.value })} placeholder="X5" autoComplete="off" /></label>
