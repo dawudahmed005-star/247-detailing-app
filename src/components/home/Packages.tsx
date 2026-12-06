@@ -70,7 +70,7 @@ export function Packages({ services, addons }: { services: Service[]; addons: Ad
         </div>
       )}
       <PriceNote className="max-w-3xl" />
-      <p className="text-sm text-muted max-w-3xl">Standard hours 7am to 7pm. Quick valets can also be booked for evenings and early mornings, priced when you book. Travel beyond 20 miles of Colindale and the Congestion Charge are added where they apply.</p>
+      <p className="text-sm text-muted max-w-3xl">Standard hours 7am to 7pm. For 7pm to 7am, message us on WhatsApp: out-of-hours prices vary. Travel beyond 20 miles of Colindale and the Congestion Charge are added where they apply.</p>
     </div>
   );
 }

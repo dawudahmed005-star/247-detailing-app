@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
-import { allowedOutOfHours, depositFor, fitsStandardHours, gbp, isOutOfHours, quote, vehicleType } from "./pricing";
+import { depositFor, fitsStandardHours, gbp, isOutOfHours, quote, vehicleType } from "./pricing";
 import { bookingCode } from "./codes";
 import { freeDetailers } from "./availability";
 import { coverage, normalisePostcode } from "./geo";
@@ -64,8 +64,10 @@ export async function createBooking(input: BookingInput) {
   if (isNaN(start.getTime()) || start.getTime() < Date.now() + 60 * 60000) throw new BookingError("Pick a time at least two hours from now.");
   const duration = svc.durationMins + ads.reduce((s, a) => s + a.durationMins, 0);
   const end = new Date(start.getTime() + duration * 60000);
-  if (!allowedOutOfHours(svc, duration) && !fitsStandardHours(start, duration))
-    throw new BookingError(`${svc.name} can only be booked in standard hours (7am to 7pm). Please pick a daytime start.`);
+  if (!fitsStandardHours(start, duration))
+    throw new BookingError(isOutOfHours(start)
+      ? "Bookings between 7pm and 7am are arranged on WhatsApp, as out-of-hours prices vary. Please message us, or pick a daytime time."
+      : `${svc.name} needs to finish by 7pm. Please pick an earlier start.`);
 
   const free = await freeDetailers(start, end);
   const detailer = input.detailerId ? free.find((d) => d.id === input.detailerId) : free[0];

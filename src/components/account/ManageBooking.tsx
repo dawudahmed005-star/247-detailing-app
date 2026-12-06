@@ -70,7 +70,7 @@ export function ManageBooking(p: { code: string; canMove: boolean; free: boolean
               </button>
             ))}
           </div>
-          <p className="text-sm text-muted">{p.outOfHours ? "Showing out-of-hours times (7pm–7am), as booked." : "Showing standard-hours times (7am–7pm)."} To switch between the two, message us, as the price changes.</p>
+          <p className="text-sm text-muted">{p.outOfHours ? "Out-of-hours bookings are moved on WhatsApp, as the price varies." : "Showing times from 7am to 7pm. For a time between 7pm and 7am, message us on WhatsApp."}</p>
           {slots === null ? <p className="text-muted">Finding free times…</p> : slots.length === 0 ? <p className="text-muted">No free times that day. Try another.</p> : (
             <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(92px,1fr))]">
               {slots.map((s) => (

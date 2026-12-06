@@ -101,7 +101,7 @@ export default async function Compare() {
 
       <section className="wrap pb-6"><PriceNote className="max-w-3xl" /></section>
       <section className="wrap pb-[clamp(56px,7vw,96px)] grid gap-4 md:grid-cols-3">
-        <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Hours</b><p className="text-sm text-chrome">Standard hours 7am to 7pm, every day. Exterior, Interior and Mini Valets can also be booked from 7pm to 7am as an out-of-hours call-out, priced when you book. Everything else is daytime only.</p></div>
+        <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Hours</b><p className="text-sm text-chrome">Standard hours 7am to 7pm, every day. From 7pm to 7am we offer Exterior, Interior and Mini Valets as out-of-hours call-outs: message us on WhatsApp, as prices vary. Everything else is daytime only.</p></div>
         <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Travel</b><p className="text-sm text-chrome">Based in Colindale, NW9. No travel charge within {FREE_MILES} miles. Beyond that, {price(PER_MILE)} per mile. <Link href="/areas#zone" className="text-ignition">Check your postcode</Link></p></div>
         <div className="card p-6 flex flex-col gap-2"><b className="text-lg">Congestion Charge</b><p className="text-sm text-chrome">In central London, the Congestion Charge ({price(CONGESTION_CHARGE)}) is added for jobs during charging hours: 7am to 6pm on weekdays, 12pm to 6pm at weekends.</p></div>
       </section>

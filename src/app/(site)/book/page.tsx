@@ -38,7 +38,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         <h1 className="display text-[clamp(34px,5vw,64px)] leading-[1]">Your car, your time.</h1>
         {prefill?.again && <p className="text-chrome">Same car, package and address as last time. Just pick a time.</p>}
         {sp.cancelled && <p className="text-ignition">Payment was cancelled, so nothing was booked. Your details are below if you want to try again.</p>}
-        <p className="text-chrome max-w-2xl">Standard hours 7am to 7pm. From 7pm to 7am we offer the quick packages (mini valet, interior only and exterior only) at double rate.</p>
+        <p className="text-chrome max-w-2xl">Book online for 7am to 7pm. Need us between 7pm and 7am? Message us on WhatsApp: out-of-hours prices vary, and we agree the price with you first.</p>
       </div>
       <BookingFlow catalog={catalog} initialService={sp.service} initialSize={sp.size} today={londonDateStr()} prefill={prefill} payOnline={stripeEnabled()} regLookup={regLookupEnabled()} />
     </div>

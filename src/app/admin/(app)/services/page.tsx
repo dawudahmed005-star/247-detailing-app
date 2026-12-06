@@ -12,7 +12,7 @@ export default async function Services({ searchParams }: { searchParams: Promise
   const [svcs, ads] = await Promise.all([db.select().from(schema.services).orderBy(desc(schema.services.active), asc(schema.services.sort)), db.select().from(schema.addons).orderBy(asc(schema.addons.sort))]);
   return (
     <div className="max-w-5xl flex flex-col gap-5">
-      <PageHead title="Services & prices" sub="Changes show on the website and in booking straight away. Out-of-hours (7pm–7am) bookings are charged at double rate automatically." />
+      <PageHead title="Services & prices" sub="Changes show on the website and in booking straight away. Customers book 7am to 7pm online; out-of-hours (7pm–7am) jobs come in on WhatsApp and are priced by you." />
       <Saved show={saved} />
       {svcs.map((s) => (
         <form key={s.id} action={saveService} className="card p-6 grid gap-4 md:grid-cols-4">
@@ -25,7 +25,7 @@ export default async function Services({ searchParams }: { searchParams: Promise
           <label className="field">Estate, SUV, large saloon (£)<input name="priceLarge" defaultValue={pounds(s.priceLarge ?? s.priceSuv)} className="input" /></label>
           <label className="field">4x4, MPV, van (£)<input name="priceXl" defaultValue={pounds(s.priceXl ?? s.priceSupercar)} className="input" /></label>
           <label className="field">Type<select name="category" defaultValue={s.category} className="input"><option value="valet">Valeting</option><option value="detail">Detailing and protection</option></select></label>
-          <label className="flex gap-2 items-center text-sm md:col-span-2"><input type="checkbox" name="nightOk" defaultChecked={s.nightOk} className="w-4 h-4" />Can be booked out of hours (7pm–7am). Jobs over 4 hours never can.</label>
+          <label className="flex gap-2 items-center text-sm md:col-span-2"><input type="checkbox" name="nightOk" defaultChecked={s.nightOk} className="w-4 h-4" />Offered out of hours (7pm–7am) when customers message on WhatsApp. Jobs over 4 hours never are.</label>
           <div className="grid grid-cols-2 gap-2">
             <label className="field">Deposit<select name="depositType" defaultValue={s.depositType} className="input"><option value="flat">£ fixed</option><option value="percent">% of total</option></select></label>
             <label className="field">Amount<input name="depositValue" defaultValue={s.depositType === "percent" ? s.depositValue : pounds(s.depositValue)} className="input" /></label>

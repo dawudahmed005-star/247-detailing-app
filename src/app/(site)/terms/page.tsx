@@ -47,7 +47,8 @@ export default function Terms() {
       <h2>6. Hours and out-of-hours call-outs</h2>
       <ul>
         <li>Our standard hours are 7am to 7pm, every day.</li>
-        <li>Bookings starting between 7pm and 7am are out-of-hours call-outs and are charged at double the standard price for the package and any extras. The full price is shown before you confirm.</li>
+        <li>Online booking is for start times between 7am and 7pm. Call-outs between 7pm and 7am are out-of-hours work and are arranged by WhatsApp or phone, not online.</li>
+        <li>Out-of-hours prices vary with the job, the time and the distance, and are higher than our standard prices. We’ll tell you the price and agree it with you before we set off, and you don’t pay anything until you’ve agreed it.</li>
         <li>Out of hours we offer our quick packages only: <b>Exterior Valet, Interior Valet and Mini Valet</b>. Full valets, deep cleans, machine polishing and coatings need daylight and time, so they’re daytime only.</li>
       </ul>
 

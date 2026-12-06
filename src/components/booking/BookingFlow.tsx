@@ -1,11 +1,12 @@
 "use client";
 import { RegFinder, sizeLine } from "@/components/SizeFinder";
 import { extraStatus } from "@/lib/packageExtras";
+import { whatsappLink } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  CONGESTION_CHARGE, DAY_END, DAY_START, FREE_MILES, MAX_NIGHT_MINUTES, OUT_OF_HOURS_MULTIPLIER, PER_MILE, VEHICLE_TYPES,
-  allowedOutOfHours, depositFor, durationLabel, price, priceFor, quote, vehicleType,
+  CONGESTION_CHARGE, FREE_MILES, PER_MILE, VEHICLE_TYPES,
+  depositFor, durationLabel, price, priceFor, quote, vehicleType,
 } from "@/lib/pricing";
 import { ReadMore } from "../PackageDetails";
 import { Arrow, Back, Check } from "../icons";
@@ -34,7 +35,6 @@ function dayLabel(d: string) {
   return { wd: dt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), dm: dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) };
 }
 const when = (iso: string, long = true) => new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", hour: "2-digit", minute: "2-digit" });
-const dayOnly = (s: Service, mins: number) => !allowedOutOfHours(s, mins);
 
 export type Prefill = {
   you?: { name: string; email: string; phone: string }; again?: boolean; size?: string;
@@ -88,7 +88,6 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
-  const [nightAsk, setNightAsk] = useState<Slot | null>(null);
   const [you, setYou] = useState(prefill?.you ?? { name: "", email: "", phone: "" });
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -157,9 +156,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
     }
   }
 
-  function pickSlot(s: Slot) {
-    if (s.outOfHours && slot?.start !== s.start) setNightAsk(s); else setSlot(s);
-  }
+  function pickSlot(s: Slot) { setSlot(s); }
   function next() {
     // Extras pop up once a package is chosen.
     if (step === 1) { setExtrasOpen(true); return; }
@@ -178,8 +175,11 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
   const chosenDetailer = catalog.detailers.find((d) => d.id === (detailerId ?? slot?.detailerIds[0]));
   const t = vehicleType(type);
   const daySlots = slots?.filter((s) => !s.outOfHours) ?? [];
-  const nightSlots = slots?.filter((s) => s.outOfHours) ?? [];
-  const nightTotal = (s: Slot) => service && type ? quote({ service, typeId: type, addons, start: new Date(s.start), durationMins: minutes, miles: pc?.miles ?? null, congestionZone: !!pc?.congestion }).total : 0;
+  const nightText = () => {
+    const d = date ? new Date(`${date}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : "";
+    const carText = [car.make, car.model].filter(Boolean).join(" ");
+    return `Hi 247 Detailing, I'd like an out-of-hours booking (7pm to 7am)${d ? ` on ${d}` : ""}${service ? ` for a ${service.name}` : ""}${carText ? ` on my ${carText}` : ""}${pc?.postcode ? ` in ${pc.postcode}` : ""}. What time and price can you do?`;
+  };
 
   const basket = (
     <div className="flex flex-col gap-3">
@@ -273,7 +273,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
                             </div>
                             <div className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-muted uppercase tracking-wider">
                               <span>{durationLabel(s.durationMins)}</span>
-                              {dayOnly(s, s.durationMins) && <span className="text-chrome">Daytime only, 7am–7pm</span>}
+                              
                             </div>
                           </div>
                           <div className="text-right shrink-0">
@@ -326,9 +326,9 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
             <>
               <div className="flex flex-col gap-1.5">
                 <h2 className="display text-2xl">Pick a time</h2>
-                <p className="text-sm text-muted">Standard hours are 7am to 7pm. Out-of-hours call-outs from 7pm to 7am are charged at double rate.</p>
+                <p className="text-sm text-muted">Online booking is for 7am to 7pm. For 7pm to 7am, message us on WhatsApp.</p>
               </div>
-              {dayOnly(service, minutes) && <div className="rounded-md border border-line-2 p-4 text-sm text-chrome">{service.name}{addons.length ? " with your extras" : ""} takes {durationLabel(minutes).toLowerCase()}, so it’s only available in standard hours{minutes >= 600 ? ", starting between 7am and 9am" : ": starting from 7am and finishing by 7pm"}. {service.nightOk && minutes > MAX_NIGHT_MINUTES && "Remove some extras to see evening times."}</div>}
+              {minutes >= 480 && <div className="rounded-md border border-line-2 p-4 text-sm text-chrome">{service.name}{addons.length ? " with your extras" : ""} takes {durationLabel(minutes).toLowerCase()}, so it needs an early start{minutes >= 600 ? ", between 7am and 9am" : " to finish by 7pm"}.</div>}
               {catalog.detailers.length > 1 && (
                 <div className="flex flex-col gap-2.5">
                   <div className="text-sm font-medium text-chrome">Detailer</div>
@@ -364,22 +364,16 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
                   </div>
                 </div>
               )}
-              {nightSlots.length > 0 && (
-                <div className="flex flex-col gap-2.5">
-                  <div className="text-sm font-medium text-chrome flex justify-between gap-3"><span>Out-of-hours call-out</span><span className="font-mono text-xs text-ignition">7PM–7AM · DOUBLE RATE</span></div>
-                  {([["Evening", nightSlots.filter((s) => Number(s.label.slice(0, 2)) >= 19)], ["Early morning", nightSlots.filter((s) => Number(s.label.slice(0, 2)) < 7)]] as [string, Slot[]][]).map(([title, list]) => list.length > 0 && (
-                    <div key={title} className="flex flex-col gap-1.5">
-                      <div className="text-xs text-muted">{title}</div>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                        {list.map((s) => (
-                          <button key={s.start} type="button" onClick={() => pickSlot(s)} aria-pressed={slot?.start === s.start} className={`min-h-[52px] rounded-md border border-dashed flex flex-col items-center justify-center ${slot?.start === s.start ? "border-ignition bg-ignition/10 border-solid" : "border-line-2 hover:border-bone"}`}>
-                            <span className="font-semibold">{s.label}</span>
-                            <span className="font-mono text-[9px] tracking-wider text-ignition">×2</span>
-                          </button>
-                        ))}
-                      </div>
+              {slots !== null && (
+                <div className="rounded-lg border border-ignition/50 bg-ignition/[0.06] p-4 sm:p-5 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                      <div className="font-semibold">Need us between 7pm and 7am?</div>
+                      <p className="text-sm text-chrome">Evening, overnight and early-morning call-outs are arranged on WhatsApp. Out-of-hours prices vary with the job and the time, so we’ll agree the price with you before we set off. We offer the quick packages out of hours: mini valet, interior only or exterior only.</p>
                     </div>
-                  ))}
+                    <span className="font-mono text-xs text-ignition shrink-0">7PM–7AM</span>
+                  </div>
+                  <a href={whatsappLink(nightText())} target="_blank" rel="noopener" className="btn btn-primary self-start">Message us on WhatsApp <Arrow /></a>
                 </div>
               )}
             </>
@@ -405,7 +399,7 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
               <h2 className="display text-2xl">Check and confirm</h2>
               <dl className="grid gap-x-6 gap-y-3 grid-cols-[110px_1fr] sm:grid-cols-[150px_1fr] text-[15px]">
                 <dt className="text-muted">Car</dt><dd>{car.make} {car.model} · {t?.label}</dd>
-                <dt className="text-muted">When</dt><dd>{when(slot.start)}{slot.outOfHours && <span className="block text-xs text-ignition">Out-of-hours call-out, double rate</span>}</dd>
+                <dt className="text-muted">When</dt><dd>{when(slot.start)}</dd>
                 <dt className="text-muted">Where</dt><dd>{address}, {pc?.postcode}</dd>
                 <dt className="text-muted">Detailer</dt><dd>{chosenDetailer?.name ?? "First available"}</dd>
                 <dt className="text-muted">Contact</dt><dd className="break-words">{you.name} · {you.email} · {you.phone}</dd>
@@ -469,19 +463,6 @@ export function BookingFlow({ catalog, initialService, initialSize, today, prefi
         </Modal>
       )}
 
-      {nightAsk && service && (
-        <Modal title="Out-of-hours call-out" onClose={() => setNightAsk(null)}>
-          <p className="text-chrome">Bookings starting between {DAY_END - 12}pm and {DAY_START}am are emergency or out-of-hours call-outs, charged at {OUT_OF_HOURS_MULTIPLIER === 2 ? "double" : `${OUT_OF_HOURS_MULTIPLIER}×`} the standard price.</p>
-          <div className="rounded-md border border-line-2 p-4 flex flex-col gap-2 text-[15px]">
-            <div className="flex justify-between"><span className="text-muted">Standard price</span><span className="font-mono">{q ? price(q.lines.filter((l) => l.kind === "package" || l.kind === "extra").reduce((s, l) => s + l.amount, 0)) : "–"}</span></div>
-            <div className="flex justify-between font-semibold"><span>At {nightAsk.label}</span><span className="font-mono text-ignition">{price(nightTotal(nightAsk))}</span></div>
-          </div>
-          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
-            <button type="button" className="btn btn-outline" onClick={() => setNightAsk(null)}>Choose a daytime slot</button>
-            <button type="button" className="btn btn-primary" onClick={() => { setSlot(nightAsk); setNightAsk(null); }}>Book {nightAsk.label} at double rate</button>
-          </div>
-        </Modal>
-      )}
     </div>
   );
 }

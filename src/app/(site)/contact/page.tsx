@@ -29,7 +29,7 @@ export default function Contact() {
           : <Link href="/account" className="card p-6 hover:border-ignition transition-colors flex flex-col gap-2"><b className="text-lg">Existing booking</b><span className="text-muted text-[15px]">Change, track or rebook from your account.</span><span className="text-ignition text-sm font-semibold mt-auto pt-2">My bookings →</span></Link>}
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Hours</span><b className="text-lg">7am to 7pm, every day</b><span className="text-muted text-[15px]">Out-of-hours and emergency call-outs 24/7, from 7pm to 7am at double rate.</span></div>
+        <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Hours</span><b className="text-lg">7am to 7pm, every day</b><span className="text-muted text-[15px]">Out-of-hours and emergency call-outs 7pm to 7am: message us on WhatsApp, prices vary.</span></div>
         <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Based in</span><b className="text-lg">Colindale, NW9</b><span className="text-muted text-[15px]">Fully mobile across North West London and beyond. No travel charge within 20 miles. <Link href="/areas#zone" className="text-ignition">See our zone</Link></span></div>
         {site.phone
           ? <div className="card p-6 flex flex-col gap-1.5"><span className="label !text-muted">Phone</span><a href={`tel:${site.phone.replace(/\s/g, "")}`} className="text-lg font-bold hover:text-ignition">{site.phone}</a><span className="text-muted text-[15px]">Call or text.</span></div>

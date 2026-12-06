@@ -116,14 +116,14 @@ export const POSTS: Post[] = [
   {
     slug: "car-detailing-at-night-in-london",
     title: "Out-of-hours car valeting: when a night or early slot makes sense",
-    description: "When an out-of-hours call-out is worth it, what it costs, which jobs can be done at night and how it avoids the Congestion Charge in central London.",
+    description: "When an out-of-hours call-out is worth it, how to arrange one, which jobs can be done at night and how it avoids the Congestion Charge in central London.",
     date: "2026-12-04", minutes: 3, category: "247 Detailing",
     intro: "Our standard hours are 7am to 7pm, but we’re open 24/7 for out-of-hours call-outs. Here’s when a night or early slot is worth it.",
     sections: [
-      { h: "How it’s priced", p: ["Bookings starting between 7pm and 7am are out-of-hours call-outs, charged at double the standard price. The booking page shows the full total before you confirm, so there are no surprises."] },
+      { h: "How it’s priced", p: ["Bookings starting between 7pm and 7am are out-of-hours call-outs, arranged on WhatsApp rather than booked online. The price depends on the job, the time and how far we travel, so we agree it with you before we set off. No surprises."] },
       { h: "When it’s worth it", list: ["A car needed first thing for a wedding, event or sale", "Sickness or a spill that can’t wait until morning", "A car that is only free overnight", "Central London jobs, where evening slots avoid the Congestion Charge"] },
-      { h: "What can be done at night", p: ["Valets up to about four hours: exterior, interior, mini and full valets. Longer work such as ceramic coating, paint correction and deep cleans is daytime only, so it’s done properly in good light."] },
-      { h: "Quiet and tidy", p: ["We use battery-powered tools and bring our own water and power, so late jobs don’t disturb neighbours or building staff. Your detailer messages you with how many minutes away they are."] },
+      { h: "What can be done at night", p: ["The quick packages: exterior only, interior only and mini valet. Longer work such as full valets, deep cleans, paint correction and ceramic coating is daytime only, so it’s done properly in good light."] },
+      { h: "Quiet and tidy", p: ["We work quietly with battery-powered tools and never run a petrol generator at night, so late jobs don’t disturb neighbours or building staff. Your detailer messages you with how many minutes away they are."] },
     ],
     service: "24-hour-car-detailing", related: ["how-often-should-you-valet-your-car", "car-valet-at-work"],
   },

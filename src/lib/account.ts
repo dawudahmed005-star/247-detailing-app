@@ -101,7 +101,7 @@ export async function moveByCustomer(customerId: number, code: string, startIso:
   if (!changeRule(b).canMove) return { ok: false as const, error: "Bookings can only be moved online more than 24 hours before. Please call or message us." };
   const start = new Date(startIso);
   if (isNaN(start.getTime()) || start.getTime() < Date.now() + 2 * 3600e3) return { ok: false as const, error: "Pick a time at least two hours from now." };
-  if (isOutOfHours(start) !== isOutOfHours(b.startsAt)) return { ok: false as const, error: "Moving between standard hours (7am–7pm) and out-of-hours changes the price. Please message us to do this." };
+  if (isOutOfHours(start) || isOutOfHours(b.startsAt)) return { ok: false as const, error: "Out-of-hours times (7pm to 7am) are arranged on WhatsApp, as the price varies. Please message us to do this." };
   const end = new Date(start.getTime() + (b.endsAt.getTime() - b.startsAt.getTime()));
   const free = await freeDetailers(start, end, b.id);
   const det = wantDetailer ? free.find((d) => d.id === wantDetailer) : free.find((d) => d.id === b.detailerId) ?? free[0];

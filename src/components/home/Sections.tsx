@@ -54,7 +54,7 @@ export function MakesStrip() {
 
 export function Points() {
   const pts = [
-    ["Open 24/7", "Standard hours 7am to 7pm. Out-of-hours call-outs any time, at double rate."],
+    ["Open 24/7", "Book online for 7am to 7pm. Out-of-hours call-outs any time: message us on WhatsApp."],
     ["Fully mobile", "We bring our own water and power, with purified spotless water for a streak-free finish."],
     ["Priced by car type", "Hatchback, saloon, estate, SUV, 4x4 or van: a clear price for your car."],
     ["Know when we’ll arrive", "Your detailer messages you with how many minutes away they are."],
@@ -86,7 +86,7 @@ export async function ServicesSection() {
 export function HowItWorks() {
   const steps = [
     ["01", "Choose your package", "Pick your car type, see the exact price and add any extras."],
-    ["02", "Pick a time", "Standard hours 7am to 7pm. Quick valets can also be booked out of hours, at double rate."],
+    ["02", "Pick a time", "Book any slot from 7am to 7pm. For 7pm to 7am, message us on WhatsApp."],
     ["03", "We message on the way", "Your detailer tells you how many minutes away they are."],
     ["04", "Pay on the day", "First booking? A 20 deposit secures your slot. After that, there’s nothing to pay up front."],
   ];
@@ -228,7 +228,7 @@ export function TrustSection() {
 
 export const FAQ_ITEMS: [string, string][] = [
   ["How is the price worked out?", "By your car type and the package you choose, plus any extras. You see the full price, line by line, before you book. First-time customers pay a 20 deposit, which comes off the total. Returning customers pay everything on the day."],
-  ["What are your hours?", "Standard hours are 7am to 7pm, every day. We’re also open 24/7 for out-of-hours and emergency call-outs: bookings starting between 7pm and 7am are charged at double rate. Out of hours we offer the quick packages: Exterior, Interior and Mini Valet. Everything else is daytime only."],
+  ["What are your hours?", "Standard hours are 7am to 7pm, every day. We’re also open 24/7 for out-of-hours and emergency call-outs: for 7pm to 7am, message us on WhatsApp. Out-of-hours prices vary with the job and the time, so we agree the price with you before we set off. Out of hours we offer the quick packages: Exterior, Interior and Mini Valet. Everything else is daytime only."],
   ["Do you need water or power?", "No. We bring our own water and power, and rinse with purified spotless water so the car dries without water marks."],
   ["Where do you cover?", "We’re based in Colindale, NW9. There’s no travel charge within 20 miles. Further out we still come, for 1 per mile beyond 20 miles. In central London the Congestion Charge (18) is added for jobs during charging hours."],
   ["What if it rains?", "We work in the rain. If you’d prefer to move your booking, we’ll reschedule it free of charge."],
@@ -264,10 +264,13 @@ export function FinalCta() {
 }
 
 export function JsonLd() {
-  const data = {
-    "@context": "https://schema.org",
+  const logo = `${site.url}/logo.png`;
+  const business = {
     "@type": "AutoWash",
+    "@id": `${site.url}/#business`,
     name: "247 Detailing",
+    logo,
+    image: [logo, `${site.url}/og.jpg`],
     description: "Mobile car valeting and detailing from Colindale, NW9, across London. Standard hours 7am to 7pm, out-of-hours call-outs 24/7.",
     address: { "@type": "PostalAddress", addressLocality: "Colindale", addressRegion: "London", postalCode: "NW9", addressCountry: "GB" },
     url: site.url,
@@ -276,6 +279,14 @@ export function JsonLd() {
     openingHours: "Mo-Su 00:00-23:59",
     areaServed: AREAS.map((a) => ({ "@type": "Place", name: `${a.name}, London` })),
     priceRange: "££–£££",
+  };
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${site.url}/#organization`, name: "247 Detailing", url: site.url, logo: { "@type": "ImageObject", url: logo, width: 1024, height: 1024 } },
+      { "@type": "WebSite", "@id": `${site.url}/#website`, name: "247 Detailing", alternateName: "247detailing.co.uk", url: site.url, publisher: { "@id": `${site.url}/#organization` } },
+      business,
+    ],
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }

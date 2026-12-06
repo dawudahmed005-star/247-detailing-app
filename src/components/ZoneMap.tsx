@@ -111,7 +111,7 @@ export function ZoneMap({ services }: { services: Service[] }) {
                   <div className="rounded-md border border-line-2 p-4 flex flex-col gap-1.5 text-sm">
                     {est.lines.map((l, i) => <div key={i} className="flex justify-between gap-3"><span className="text-chrome">{l.label}</span><span className="font-mono">{price(l.amount)}</span></div>)}
                     <div className="flex justify-between gap-3 border-t border-line pt-2 mt-1 font-semibold"><span>Total (7am–7pm)</span><span className="font-mono text-ignition">{price(est.total)}</span></div>
-                    <p className="text-xs text-muted">Out-of-hours call-outs (7pm–7am) are double rate.</p>
+                    <p className="text-xs text-muted">Out of hours (7pm–7am)? Message us on WhatsApp: prices vary.</p>
                   </div>
                 )}
                 {svc && <Link href={`/book?service=${svc.slug}&size=${type}`} className="btn btn-primary">Book {svc.name}</Link>}

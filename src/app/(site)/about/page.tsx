@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const VALUES: [string, string][] = [
-  ["Open 24/7", "Standard hours are 7am to 7pm, every day. Outside those hours we still come out for urgent jobs, as an out-of-hours call-out at double rate."],
+  ["Open 24/7", "Standard hours are 7am to 7pm, every day. Outside those hours we still come out for urgent jobs, as an out-of-hours call-out arranged on WhatsApp."],
   ["We come to you", "Home, office or car park. We bring our own water and power, and rinse with purified spotless water so the car dries without marks."],
   ["Only the best products", "3M, Meguiar’s, Koch-Chemie, Bilt Hamber and Autoglym, with two-bucket washing and paint-safe tools on every car."],
   ["You know what’s happening", "Your detailer messages you with how many minutes away they are, and your booking page shows each step until the job is done."],
@@ -32,7 +32,7 @@ export default function About() {
       </section>
       <section className="wrap pb-[clamp(56px,7vw,96px)] max-w-3xl flex flex-col gap-4">
         <h2 className="display text-[clamp(26px,3.4vw,40px)]">Why 24/7?</h2>
-        <p className="text-[17px] leading-relaxed text-chrome">Most of our work happens in standard hours, 7am to 7pm, every day of the week. But cars don’t always get dirty at convenient times: a wedding car the night before, a spill or sickness that can’t wait, a sale first thing in the morning. So we’re open 24/7 for out-of-hours call-outs, charged at double rate, with the full price shown before you book.</p>
+        <p className="text-[17px] leading-relaxed text-chrome">Most of our work happens in standard hours, 7am to 7pm, every day of the week. But cars don’t always get dirty at convenient times: a wedding car the night before, a spill or sickness that can’t wait, a sale first thing in the morning. So we’re open 24/7 for out-of-hours call-outs: message us on WhatsApp and we’ll agree a time and price with you before we set off.</p>
         <p className="text-[17px] leading-relaxed text-chrome">Every booking is tracked from start to finish in our own system, and your detailer messages you with how many minutes away they are.</p>
         <div className="flex flex-wrap gap-3 pt-2"><Link href="/services" className="btn btn-outline">Our services</Link><Link href="/contact" className="btn btn-outline">Contact us</Link></div>
       </section>

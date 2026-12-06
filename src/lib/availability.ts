@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gt, lt, ne, or, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { londonTime } from "./time";
-import { allowedOutOfHours, fitsStandardHours, inChargingHours, isOutOfHours } from "./pricing";
+import { fitsStandardHours, inChargingHours, isOutOfHours } from "./pricing";
 
 export const TRAVEL_BUFFER_MIN = 30;
 export const MIN_LEAD_HOURS = 2;
@@ -29,10 +29,10 @@ export async function freeDetailers(start: Date, end: Date, excludeBookingId?: n
   return ds.filter((d) => !busy.has(d.id));
 }
 
-/** outOfHours: starts 7pm–7am (double rate). offPeak: finishes outside Congestion Charge hours. */
+/** outOfHours: starts 7pm–7am (not offered online). offPeak: finishes outside Congestion Charge hours. */
 export type Slot = { start: string; label: string; offPeak: boolean; outOfHours: boolean; detailerIds: number[] };
 
-export async function slotsForDay(dateStr: string, durationMins: number, nightOk: boolean, detailerId?: number | null, excludeBookingId?: number): Promise<Slot[]> {
+export async function slotsForDay(dateStr: string, durationMins: number, _nightOk: boolean, detailerId?: number | null, excludeBookingId?: number): Promise<Slot[]> {
   const db = await getDb();
   const ds = await db.select().from(schema.detailers).where(eq(schema.detailers.active, true));
   const dayStart = londonTime(dateStr, 0);
@@ -48,7 +48,8 @@ export async function slotsForDay(dateStr: string, durationMins: number, nightOk
     if (start.getTime() < earliest) continue;
     const end = new Date(start.getTime() + durationMins * 60000);
     const ooh = isOutOfHours(start);
-    if (!allowedOutOfHours({ nightOk }, durationMins) && !fitsStandardHours(start, durationMins)) continue;
+    // Online booking is for 7am to 7pm only: out-of-hours call-outs are arranged on WhatsApp.
+    if (!fitsStandardHours(start, durationMins)) continue;
     const from = start.getTime() - TRAVEL_BUFFER_MIN * 60000, to = end.getTime() + TRAVEL_BUFFER_MIN * 60000;
     const free = ds.filter((d) => (!detailerId || d.id === detailerId) && !rows.some((r) => r.id !== excludeBookingId && r.detailerId === d.id && r.startsAt.getTime() < to && r.endsAt.getTime() > from));
     if (free.length) {
