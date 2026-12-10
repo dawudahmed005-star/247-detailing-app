@@ -1,5 +1,45 @@
 // Customer car photos (number plates blurred). Files: /images/work/<name>-800.webp and -1600.webp
 export const PHOTOS = {
+ "g63-black": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "Matte black Mercedes-AMG G 63 on a block-paved driveway after a wash"
+ },
+ "g63-black-front": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "Matte black Mercedes-AMG G 63 from the front, freshly cleaned"
+ },
+ "gle63-white": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "White Mercedes-AMG GLE with black wheels, washed and gleaming"
+ },
+ "macan-wheel": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "Dark blue Porsche Macan with bronze alloy wheels, wet and glossy after a wash"
+ },
+ "rrs-interior": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "Range Rover Sport interior with clean black leather seats and dashboard"
+ },
+ "911-interior": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "Porsche 911 Carrera interior with spotless black leather seats"
+ },
+ "polo-gti": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "White VW Polo GTI on a street after a valet"
+ },
+ "polo-gti-interior": {
+  "w": 1600,
+  "h": 2133,
+  "alt": "VW Polo GTI interior with tartan seats and clean carpets"
+ },
  "911-foam": {
   "w": 1600,
   "h": 2133,

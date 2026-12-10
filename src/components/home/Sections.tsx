@@ -11,7 +11,7 @@ import { Packages } from "./Packages";
 
 const MAKES = ["Hatchbacks", "Saloons", "Estates", "SUVs", "4×4s", "MPVs", "Vans", "Coupés", "3M", "Meguiar’s", "Koch-Chemie", "Bilt Hamber", "Autoglym", "Spotless water"];
 
-const HERO_PHOTOS: PhotoName[] = ["f8", "rrs-red-front", "bentley-black", "purosangue", "c63-black", "e63-after", "bentley-blue"];
+const HERO_PHOTOS: PhotoName[] = ["f8", "rrs-red-front", "g63-black", "bentley-black", "purosangue", "gle63-white", "c63-black", "e63-after", "bentley-blue"];
 
 export function Hero({ kicker, title, accent, intro, bookHref = "/book", bookLabel = "Book online", secondaryHref = "/#services", secondaryLabel = "See prices", image }: { kicker: string; title: string; accent: string; intro: string; bookHref?: string; bookLabel?: string; secondaryHref?: string; secondaryLabel?: string; image?: PhotoName }) {
   const pic = image ?? HERO_PHOTOS[[...title].reduce((n, c) => n + c.charCodeAt(0), 0) % HERO_PHOTOS.length];

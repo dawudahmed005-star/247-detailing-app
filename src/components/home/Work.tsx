@@ -63,11 +63,15 @@ export function BeforeAfter() {
   );
 }
 
-const GALLERY: [PhotoName, string][] = [
-  ["purosangue", "Ferrari Purosangue"], ["bentley-black", "Bentley Continental GT"], ["rrs-red-front", "Range Rover Sport"],
-  ["911-foam", "Porsche 911 · snow foam"], ["c63-black", "Mercedes-AMG C-Class"], ["bentley-blue", "Bentley Continental GT"],
-  ["x5-rear", "BMW X5"], ["rrs-grey", "Range Rover Sport"], ["vw-interior-2", "Interior valet"],
-  ["c-cab", "Mercedes C-Class Cabriolet"], ["c-foam", "Snow foam pre-wash"], ["engine", "Engine bay clean"],
+type Tile = [PhotoName, string] | ["video", string, string];
+const GALLERY: Tile[] = [
+  // Column order: CSS columns fill top to bottom, so this order keeps the same make apart on phones (2 columns) and desktops (3).
+  ["purosangue", "Ferrari Purosangue"], ["polo-gti", "VW Polo GTI"], ["g63-black-front", "Mercedes-AMG G 63"],
+  ["rrs-interior", "Range Rover Sport · interior"], ["polo-gti-interior", "VW Polo GTI · interior"], ["c63-black", "Mercedes-AMG C-Class"],
+  ["video", "x5-finish", "BMW X5 · finished"], ["gle63-white", "Mercedes-AMG GLE"], ["911-foam", "Porsche 911 · snow foam"],
+  ["c-cab", "Mercedes C-Class Cabriolet"], ["macan-wheel", "Porsche Macan"], ["bentley-black", "Bentley Continental GT"],
+  ["911-interior", "Porsche 911 · interior"], ["bentley-blue", "Bentley Continental GT"], ["rrs-red-front", "Range Rover Sport"],
+  ["vw-interior-2", "Interior valet"], ["rrs-grey", "Range Rover Sport"], ["engine", "Engine bay clean"],
 ];
 
 /** Gallery of finished cars. */
@@ -83,12 +87,19 @@ export function Gallery() {
           </div>
         </div>
         <div className="columns-2 lg:columns-3 gap-4 [&>figure]:mb-4">
-          {GALLERY.map(([n, t]) => (
-            <figure key={n} className="break-inside-avoid relative overflow-hidden rounded-lg group">
-              <Photo name={n} sizes="(min-width: 1024px) 33vw, 50vw" className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.03]" />
-              <figcaption className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 text-[14px] font-semibold bg-gradient-to-t from-black/80 to-transparent">{t}</figcaption>
-            </figure>
-          ))}
+          {GALLERY.map((tile) => {
+            const caption = tile[0] === "video" ? tile[2] : tile[1];
+            const key = tile[0] === "video" ? tile[1] : tile[0];
+            return (
+              <figure key={key} className="break-inside-avoid relative overflow-hidden rounded-lg group">
+                {tile[0] === "video"
+                  ? <video src={`/video/${tile[1]}.mp4`} poster={`/video/${tile[1]}-poster.webp`} autoPlay muted loop playsInline preload="metadata" width={720} height={1280} aria-label={`${caption}: walk-round video`} className="w-full h-auto block aspect-[3/4] object-cover" />
+                  : <Photo name={tile[0]} sizes="(min-width: 1024px) 33vw, 50vw" className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.03]" />}
+                <figcaption className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 text-[14px] font-semibold bg-gradient-to-t from-black/80 to-transparent">{caption}</figcaption>
+                {tile[0] === "video" && <span className="absolute left-2.5 top-2.5 px-2.5 py-1 rounded bg-ink/85 text-bone text-[12px] font-bold tracking-[0.14em] uppercase">Video</span>}
+              </figure>
+            );
+          })}
         </div>
       </div>
     </section>
